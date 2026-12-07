@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { BellRing, CheckCircle2, HeartHandshake, MessageCircle, Phone, ShieldCheck, TriangleAlert, Volume2 } from 'lucide-react';
+import { BellRing, CheckCircle2, HeartHandshake, MessageCircle, Phone, RefreshCw, ShieldCheck, TriangleAlert, Volume2, WifiOff } from 'lucide-react';
 import { useBackend } from '../../lib/backend';
 import { useLive } from '../../lib/backend/hooks';
 import type { FinderThread, GeoFix, PublicTag } from '../../lib/backend/types';
@@ -165,6 +165,31 @@ export default function FinderPage() {
   }, [thread]);
 
   if (tagQ.loading && !tag) return <PageSkeleton />;
+
+  // no connection on the first load: never say "inactive" — keep 102 one tap away and retry
+  if (!tag && tagQ.error) {
+    return (
+      <div className="finder-scope min-h-dvh">
+        <TopBar logoTo={`/t/${token}`} />
+        <Page className="space-y-5 pt-6">
+          <div className="rounded-[20px] bg-surface p-6 text-center shadow-soft" role="alert" data-testid="finder-offline">
+            <WifiOff className="mx-auto mb-3 size-10 text-primary" aria-hidden="true" />
+            <h1 className="text-[24px]">{t('finder.netTitle')}</h1>
+            <p className="mt-2 text-muted">{t('finder.netText')}</p>
+            <Button variant="outline" className="mt-5" onClick={() => void tagQ.reload()} icon={<RefreshCw className="size-5" aria-hidden="true" />}>
+              {t('common.retry')}
+            </Button>
+          </div>
+          <LinkButton href="tel:102" variant="alarmOutline" size="xl" icon={<Phone className="size-6" aria-hidden="true" />}>
+            {t('finder.call102')}
+          </LinkButton>
+          <LinkButton href="tel:112" variant="outline" size="md">
+            {t('finder.unified')}
+          </LinkButton>
+        </Page>
+      </div>
+    );
+  }
 
   // unknown or revoked tag
   if (!tag || !tag.active) {

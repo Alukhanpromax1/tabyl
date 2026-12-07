@@ -89,3 +89,29 @@ Every assumption made while building Tabyl, so the team can review or reverse it
   - Toggle with the bottom-left button or the D key (also the Cyrillic В key, same physical key).
   - On the public `/t/` and `/h/` pages the panel is hidden unless `?demo=1` is set. There it never opens by itself, because the open/closed setting is shared across tabs; it opens only when toggled in that tab or when the panel navigated there.
 - **Big QR** encodes the real finder URL of the demo tag at the current origin. Printed from the live site, it keeps working after "Reset demo" because the demo token is fixed.
+
+## M9 — Supabase backend
+
+- **Same interface, same rules.** `SupabaseBackend` implements `Backend` method for method. The state machine, cleanup and sector assignment are re-implemented in SQL functions that mirror `LocalBackend`, so the UI and the demo scenario are unchanged.
+- **Writes only through functions.**
+  - Tables have RLS, and `anon` has no table privileges.
+  - Parents get `select` on their own rows. Every write is a `SECURITY DEFINER` function that checks `auth.uid()` ownership or a public token.
+  - Errors are raised as plain words (`not_found`, `invalid_state`, `forbidden`) and mapped to `BackendError` codes.
+- **One child per parent** (`children.parent_id` unique), as in the Local backend and the UI.
+- **Partial unique indexes** enforce one active tag per child and one open incident per child.
+- **Realtime** uses Supabase broadcast-from-database (`realtime.send`) as a "ping".
+  - Clients refetch through the same `useLive` hook. Polling every 4 s stays as the fallback.
+  - Channels are public, but their names contain unguessable tokens or UUIDs, and a ping carries no data.
+- **Storage.** Buckets are URL-readable but not listable. Paths (`<child|incident uuid>/<uuid>`) are revealed only by token-gated functions.
+  - **Why not private buckets with signed URLs:** a signed URL needs a `select` policy for the requester, and a `select` policy for anon would also let anon list every object.
+  - Supabase blocks deleting storage objects from SQL, so the parent's client deletes them:
+    - the old photo after `update_lost`
+    - the photo on `mark_found`
+    - every file on "delete all data"
+  - **Upgrade path:** an Edge Function issuing signed URLs.
+- **"Delete all data"** deletes the child and everything under it, plus files, but keeps the login, exactly like Local mode. Removing the account itself is one click in Supabase Auth.
+- **Finder escalation** is accepted by the server only after ~3 minutes of no reply, so a finder cannot flag 102 early.
+  - The finder's own 102 card still appears from its local countdown, which the demo speed accelerates.
+  - The demo step 5 uses the parent's forced `escalate`.
+- **Demo account.** The schema creates `demo@tabyl.kz` directly in `auth.users`, with a fallback to the dashboard if the Auth version rejects that. `reset_demo()` finds the account by e-mail and restores the fictional family with the fixed demo tag token.
+- **Timestamps** from Postgres (`+00:00`, microseconds) are normalised to the same ISO strings LocalBackend writes, so sorting and formatting behave identically.

@@ -10,7 +10,7 @@ let instance: Promise<Backend> | null = null;
 export function getBackend(): Promise<Backend> {
   if (!instance) {
     instance = SUPABASE_CONFIGURED
-      ? import('./SupabaseBackend').then((m) => new m.SupabaseBackend() as unknown as Backend)
+      ? import('./SupabaseBackend').then((m) => new m.SupabaseBackend())
       : import('./LocalBackend').then((m) => new m.LocalBackend());
   }
   return instance;
