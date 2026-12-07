@@ -72,7 +72,8 @@
     "footerPrivacy": "Құпиялылық",
     "footerAbout": "Дәлелдер",
     "footerGithub": "GitHub",
-    "footerNote": "Qoldau Hackathon · Шымкент, 2026"
+    "footerNote": "Qoldau Hackathon · Шымкент, 2026",
+    "footerNav": "Қосымша сілтемелер"
   },
   "onboarding": {
     "s1Title": "Киімге QR-тег тағыңыз",
@@ -82,7 +83,10 @@
     "s3Title": "Тегі, мекенжайы, телефоны көрсетілмейді",
     "s3Text": "Сіз табушымен нөмірсіз чатта сөйлесесіз.",
     "start": "Бастау",
-    "slide": "{{n}}-слайд, барлығы {{total}}"
+    "slide": "{{n}}-слайд, барлығы {{total}}",
+    "skip": "Өткізу",
+    "next": "Келесі",
+    "haveAccount": "Аккаунтым бар"
   },
   "auth": {
     "loginTitle": "Кіру",
@@ -234,7 +238,10 @@
     "clear": "Барлық тарихты өшіру",
     "clearTitle": "Тарихты өшіреміз бе?",
     "clearText": "Барлық сканерлеу мен жабылған оқиғалар біржола өшіріледі.",
-    "cleared": "Тарих өшірілді"
+    "cleared": "Тарих өшірілді",
+    "today": "Бүгін",
+    "yesterday": "Кеше",
+    "all": "Барлығы"
   },
   "profile": {
     "title": "Профиль",
@@ -263,7 +270,8 @@
     "privacy": "Құпиялылық",
     "about": "Дәлелдер және жоба туралы",
     "mode": "Режим",
-    "account": "Аккаунт"
+    "account": "Аккаунт",
+    "email": "Электрондық пошта"
   },
   "recorder": {
     "start": "Жазуды бастау",
@@ -639,7 +647,13 @@
     "futureTitle": "Болашақ даму",
     "pilotTitle": "Пилот",
     "unverified": "тексерілуде",
-    "surveyForm": "Сауалнамаға қатысу"
+    "surveyForm": "Сауалнамаға қатысу",
+    "feature_voice": "Ата-ана дауысы",
+    "feature_chat": "Нөмірсіз чат",
+    "feature_map": "Іздеу картасы",
+    "feature_police_card": "102 карточкасы",
+    "feature_helpers": "Көмекшілер секторы",
+    "feature_calm_cards": "Қарым-қатынас карточкалары"
   },
   "demo": {
     "title": "Демо панелі",

@@ -74,7 +74,7 @@ export function TopBar({ back, title, right, logo = 'full', theme = false, lang 
           </button>
         )}
         {title ? (
-          <h1 className="truncate text-[20px]">{title}</h1>
+          <h1 className="line-clamp-2 min-w-0 text-[19px] leading-tight">{title}</h1>
         ) : logo ? (
           <Link to={logoTo} aria-label={t('common.logoLabel')} className="rounded-lg">
             <Logo variant={logo} size={30} label={false} />

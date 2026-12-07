@@ -77,7 +77,8 @@
     "footerPrivacy": "Конфиденциальность",
     "footerAbout": "Доказательства",
     "footerGithub": "GitHub",
-    "footerNote": "Qoldau Hackathon · Шымкент, 2026"
+    "footerNote": "Qoldau Hackathon · Шымкент, 2026",
+    "footerNav": "Дополнительные ссылки"
   },
   "onboarding": {
     "s1Title": "Прикрепите QR-метку к одежде",
@@ -87,7 +88,10 @@
     "s3Title": "Фамилия, адрес и телефон не показываются",
     "s3Text": "Вы общаетесь с нашедшим в чате без номеров.",
     "start": "Начать",
-    "slide": "Слайд {{n}} из {{total}}"
+    "slide": "Слайд {{n}} из {{total}}",
+    "skip": "Пропустить",
+    "next": "Далее",
+    "haveAccount": "У меня есть аккаунт"
   },
   "auth": {
     "loginTitle": "Вход",
@@ -239,7 +243,10 @@
     "clear": "Удалить всю историю",
     "clearTitle": "Удалить историю?",
     "clearText": "Все сканирования и закрытые случаи будут удалены навсегда.",
-    "cleared": "История удалена"
+    "cleared": "История удалена",
+    "today": "Сегодня",
+    "yesterday": "Вчера",
+    "all": "Все"
   },
   "profile": {
     "title": "Профиль",
@@ -268,7 +275,8 @@
     "privacy": "Конфиденциальность",
     "about": "Доказательства и о проекте",
     "mode": "Режим",
-    "account": "Аккаунт"
+    "account": "Аккаунт",
+    "email": "Электронная почта"
   },
   "recorder": {
     "start": "Начать запись",
@@ -644,7 +652,13 @@
     "futureTitle": "Развитие",
     "pilotTitle": "Пилот",
     "unverified": "тексерілуде",
-    "surveyForm": "Пройти опрос"
+    "surveyForm": "Пройти опрос",
+    "feature_voice": "Голос родителей",
+    "feature_chat": "Чат без номеров",
+    "feature_map": "Карта поиска",
+    "feature_police_card": "Карточка для 102",
+    "feature_helpers": "Секторы помощников",
+    "feature_calm_cards": "Карточки общения"
   },
   "demo": {
     "title": "Демо-панель",

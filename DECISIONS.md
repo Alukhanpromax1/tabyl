@@ -67,3 +67,13 @@ Every assumption made while building Tabyl, so the team can review or reverse it
 - **Helper "Таптым!".** It posts a system line plus the helper's location, but does not close the incident. Only the parent closes it with "Табылды", which then runs the cleanup.
   - In the demo (simulated positions) the helper's location is a point inside their own sector.
 - **Colour.** "Таптым!" uses the primary colour, not green: the brief reserves green for "Қауіпсіз" and "Табылды" only.
+
+## M7 — Public pages
+
+- **"No diagnosis anywhere".** Nothing about the child (profile, finder, helper, 102 card, setup) ever names a diagnosis, and none of those screens asks for one.
+  - The research numbers in `evidence.ts` are seeded verbatim from the brief and describe studied populations (e.g. "аутизмі бар балалардың шамамен жартысы…"). They appear only on the Landing stats and About/Evidence, attributed to their sources.
+  - If the team wants zero mentions in the public UI, drop `wandering` from `landingStats()` and edit the labels in `evidence.ts`.
+- **"тексерілуде" badges** show only in a dev build or while the presenter's demo panel is open, never to the public.
+- **Survey results** are hidden while `evidence.survey.status === 'pending'`. The form link is always shown at the bottom of About.
+- **Privacy page.** It renders a literal finder preview from the same i18n strings and demo child as the real `/t/` page, so it cannot drift from what finders see.
+- **Onboarding** leads to registration. "Демо режимін ашу" on the landing page skips both onboarding and login.
