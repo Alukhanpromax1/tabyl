@@ -295,6 +295,9 @@ button {
     display: grid !important;
     position: absolute;
     inset: 0;
+    align-content: start;
+    justify-content: center;
+    gap: 0;
   }
   .no-print {
     display: none !important;
@@ -356,3 +359,50 @@ button {
 .on-color :is(h1, h2, h3) {
   color: inherit;
 }
+
+/* ───────────── Printed tag faces (physical sizes) ───────────── */
+.print-sheet.print-label { grid-template-columns: repeat(2, 5.8cm); grid-auto-rows: 3.8cm; gap: 10mm 16mm; }
+.print-sheet.print-sticker { grid-template-columns: repeat(2, 4.8cm); grid-auto-rows: 4.8cm; gap: 10mm 20mm; }
+.print-sheet.print-band { grid-template-columns: 18.8cm; grid-auto-rows: 3.3cm; gap: 1mm; }
+/* each cell = tag + 4 mm bleed; cut marks are short ticks pointing at the tag's corners */
+.print-cell {
+  --m: #8a9a99;
+  display: grid;
+  place-items: center;
+  background:
+    linear-gradient(var(--m), var(--m)) left 0 top 4mm / 3mm 0.2mm no-repeat,
+    linear-gradient(var(--m), var(--m)) left 4mm top 0 / 0.2mm 3mm no-repeat,
+    linear-gradient(var(--m), var(--m)) right 0 top 4mm / 3mm 0.2mm no-repeat,
+    linear-gradient(var(--m), var(--m)) right 4mm top 0 / 0.2mm 3mm no-repeat,
+    linear-gradient(var(--m), var(--m)) left 0 bottom 4mm / 3mm 0.2mm no-repeat,
+    linear-gradient(var(--m), var(--m)) left 4mm bottom 0 / 0.2mm 3mm no-repeat,
+    linear-gradient(var(--m), var(--m)) right 0 bottom 4mm / 3mm 0.2mm no-repeat,
+    linear-gradient(var(--m), var(--m)) right 4mm bottom 0 / 0.2mm 3mm no-repeat;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+.tag-face {
+  font-family: Inter, system-ui, sans-serif;
+  color: #14201f;
+  background: #fff;
+  border: 0.2mm solid #dde6e5;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+.tag-face img { display: block; }
+.tag-brand { display: flex; align-items: center; gap: 1mm; font-weight: 800; color: #0e6e6e; font-size: 7pt; }
+.tag-name { font-weight: 800; font-size: 10pt; line-height: 1.1; }
+.tag-kk { font-weight: 700; font-size: 6.5pt; line-height: 1.2; color: #0b3f3f; }
+.tag-ru { font-size: 6pt; line-height: 1.2; color: #4a5a59; }
+.tag-label { width: 5cm; height: 3cm; border-radius: 2mm; display: flex; align-items: center; gap: 2mm; padding: 2mm; }
+.tag-label img { width: 2.6cm; height: 2.6cm; }
+.tag-label-text { display: grid; gap: 0.8mm; }
+.tag-sticker { width: 4cm; height: 4cm; border-radius: 50%; display: grid; place-items: center; align-content: center; gap: 0.6mm; }
+.tag-sticker img { width: 2.3cm; height: 2.3cm; }
+.tag-sticker .tag-name { font-size: 8pt; }
+.tag-band { width: 18cm; height: 2.5cm; border-radius: 1.25cm; display: flex; align-items: center; gap: 4mm; padding: 0 1cm 0 0.6cm; }
+.tag-band img { width: 2.1cm; height: 2.1cm; }
+.tag-band > div:nth-child(2) { flex: 1; }
+.tag-band .tag-kk { font-size: 9pt; }
+.tag-band .tag-ru { font-size: 8pt; }
+.tag-band .tag-brand { font-size: 10pt; }

@@ -8,8 +8,9 @@ const inputCls =
 
 type FieldProps = InputHTMLAttributes<HTMLInputElement> & { label: string; help?: string; error?: string | null };
 
-export const Field = forwardRef<HTMLInputElement, FieldProps>(function Field({ label, help, error, type, className = '', ...rest }, ref) {
-  const id = useId();
+export const Field = forwardRef<HTMLInputElement, FieldProps>(function Field({ label, help, error, type, className = '', id: idProp, ...rest }, ref) {
+  const autoId = useId();
+  const id = idProp ?? autoId;
   const { t } = useTranslation();
   const [show, setShow] = useState(false);
   const isPw = type === 'password';
