@@ -77,3 +77,15 @@ Every assumption made while building Tabyl, so the team can review or reverse it
 - **Survey results** are hidden while `evidence.survey.status === 'pending'`. The form link is always shown at the bottom of About.
 - **Privacy page.** It renders a literal finder preview from the same i18n strings and demo child as the real `/t/` page, so it cannot drift from what finders see.
 - **Onboarding** leads to registration. "Демо режимін ашу" on the landing page skips both onboarding and login.
+
+## M8 — Demo / presenter mode
+
+- **Every scenario step is idempotent and works on its own, in any order, with no typing.**
+  - Step 5 ("no reply for 3 minutes") starts a fresh contact: step 4 already recorded a parent reply, and a reply stops the countdown by design. It escalates immediately so the 102 script shows without waiting.
+  - Steps 6–7 fill the Lost form with the demo data and invite helpers in water-first sector order.
+- **Steps go through the `Backend` interface**, with the same calls the UI makes. The scenario therefore works unchanged on SupabaseBackend.
+- **Cross-tab handoff.** When the panel creates the finder's incident, it writes `tabyl:demo-finder:<token>` to localStorage. An open finder tab picks this up through the `storage` event and switches to the chat. This applies only to the demo tag.
+- **Visibility.**
+  - Toggle with the bottom-left button or the D key (also the Cyrillic В key, same physical key).
+  - On the public `/t/` and `/h/` pages the panel is hidden unless `?demo=1` is set. There it never opens by itself, because the open/closed setting is shared across tabs; it opens only when toggled in that tab or when the panel navigated there.
+- **Big QR** encodes the real finder URL of the demo tag at the current origin. Printed from the live site, it keeps working after "Reset demo" because the demo token is fixed.

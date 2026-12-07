@@ -18,6 +18,8 @@ const FinderPage = lazy(() => import('../features/finder/FinderPage'));
 const HelperPage = lazy(() => import('../features/helper/HelperPage'));
 const PrivacyPage = lazy(() => import('../features/privacy/PrivacyPage'));
 const AboutPage = lazy(() => import('../features/about/AboutPage'));
+const DemoPanel = lazy(() => import('../features/demo/DemoPanel').then((m) => ({ default: m.DemoPanel })));
+const NotFound = lazy(() => import('../features/notfound/NotFound'));
 const Gallery = import.meta.env.DEV ? lazy(() => import('../features/dev/Gallery')) : null;
 
 export function App() {
@@ -43,7 +45,11 @@ export function App() {
           <Route path="/privacy" element={<PrivacyPage />} />
           <Route path="/about" element={<AboutPage />} />
           {Gallery && <Route path="/dev/illustrations" element={<Gallery />} />}
+          <Route path="*" element={<NotFound />} />
         </Routes>
+      </Suspense>
+      <Suspense fallback={null}>
+        <DemoPanel />
       </Suspense>
       </BackendProvider>
       <ToastHost />

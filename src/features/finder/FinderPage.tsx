@@ -28,14 +28,18 @@ import { EscalationCard } from './EscalationCard';
 
 type View = 'home' | 'calm' | 'chat';
 
+type FinderSession = { incidentId: string; fix: GeoFix | null; place: string };
+/** Demo only: the presenter panel can hand an incident to an open finder tab (see features/demo/scenario.ts). */
+const handoffKey = (token: string) => `tabyl:demo-finder:${token}`;
+const parse = (raw: string | null) => {
+  try {
+    return JSON.parse(raw ?? 'null') as FinderSession | null;
+  } catch {
+    return null;
+  }
+};
 const store = {
-  get: (token: string) => {
-    try {
-      return JSON.parse(sessionStorage.getItem(`tabyl:finder:${token}`) ?? 'null') as { incidentId: string; fix: GeoFix | null; place: string } | null;
-    } catch {
-      return null;
-    }
-  },
+  get: (token: string) => parse(sessionStorage.getItem(`tabyl:finder:${token}`)) ?? parse(localStorage.getItem(handoffKey(token))),
   set: (token: string, v: { incidentId: string; fix: GeoFix | null; place: string }) =>
     sessionStorage.setItem(`tabyl:finder:${token}`, JSON.stringify(v)),
   clear: (token: string) => sessionStorage.removeItem(`tabyl:finder:${token}`),
@@ -50,6 +54,25 @@ export default function FinderPage() {
   const [sheet, setSheet] = useState(false);
   const speed = useDemo((s) => s.speed);
   const escalatedRef = useRef(false);
+
+  // demo handoff from the presenter panel (another tab): pick up / drop the incident live
+  useEffect(() => {
+    const onStorage = (e: StorageEvent) => {
+      if (e.key !== handoffKey(token)) return;
+      const next = parse(e.newValue);
+      if (next) {
+        store.set(token, next);
+        setSession(next);
+        setView('chat');
+      } else {
+        store.clear(token);
+        setSession(null);
+        setView('home');
+      }
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, [token]);
 
   // Kazakh is default; on the finder page we follow the browser language unless the user chose one.
   useEffect(() => {
@@ -66,6 +89,23 @@ export default function FinderPage() {
     [incidentId, token],
   );
   const thread = threadQ.data ?? null;
+
+  // the incident this tab remembers no longer exists (e.g. demo reset) → start over.
+  // Re-checked with a fresh fetch: right after a session switch useLive may still hold the previous null.
+  useEffect(() => {
+    if (!incidentId || threadQ.data !== null || threadQ.loading) return;
+    let alive = true;
+    void backend.getFinderThread(token, incidentId).then((th) => {
+      if (!alive || th) return;
+      store.clear(token);
+      if (parse(localStorage.getItem(handoffKey(token)))?.incidentId === incidentId) localStorage.removeItem(handoffKey(token));
+      setSession(null);
+      setView('home');
+    });
+    return () => {
+      alive = false;
+    };
+  }, [incidentId, threadQ.data, threadQ.loading, token, backend]);
 
   // Every scan is logged (once per visit). Location only if already permitted — we never prompt here.
   useEffect(() => {
