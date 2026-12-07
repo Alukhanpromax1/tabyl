@@ -17,13 +17,15 @@ export function LangSwitch({ compact = false }: { compact?: boolean }) {
           type="button"
           lang={l}
           aria-pressed={current === l}
-          aria-label={l === 'kk' ? t('common.langKkFull') : t('common.langRuFull')}
+          title={l === 'kk' ? t('common.langKkFull') : t('common.langRuFull')}
           onClick={() => setLang(l)}
           className={`min-h-10 min-w-12 rounded-full px-3 text-[14px] font-bold transition duration-200 ease-tabyl max-[300px]:min-w-9 max-[300px]:px-1.5
             ${compact ? 'min-w-11 px-2.5' : ''}
             ${current === l ? 'bg-surface text-primary-ink shadow-soft' : 'text-muted hover:text-primary-ink'}`}
         >
           {l === 'kk' ? t('common.langKk') : t('common.langRu')}
+          {/* the accessible name keeps the visible label ("ҚАЗ") and spells it out */}
+          <span className="sr-only"> — {l === 'kk' ? t('common.langKkFull') : t('common.langRuFull')}</span>
         </button>
       ))}
     </div>

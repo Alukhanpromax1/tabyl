@@ -115,3 +115,21 @@ Every assumption made while building Tabyl, so the team can review or reverse it
   - The demo step 5 uses the parent's forced `escalate`.
 - **Demo account.** The schema creates `demo@tabyl.kz` directly in `auth.users`, with a fallback to the dashboard if the Auth version rejects that. `reset_demo()` finds the account by e-mail and restores the fictional family with the fixed demo tag token.
 - **Timestamps** from Postgres (`+00:00`, microseconds) are normalised to the same ISO strings LocalBackend writes, so sorting and formatting behave identically.
+
+## M10 — Polish and tests
+
+- **E2E.** "Two browser contexts" in the brief means two pages of one context. Local mode syncs through localStorage and BroadcastChannel, which do not cross contexts; on a real pitch these are two windows of one browser.
+- **Layout.**
+  - No horizontal overflow on any route at 360 px, in either language.
+  - The finder pages also hold at 200% zoom (195 px).
+  - At that extreme, a few parent pages still scroll sideways by a few pixels.
+- **Lighthouse (mobile, gzip, local).**
+
+  | Category | Score |
+  |---|---|
+  | Accessibility | 100 |
+  | Best Practices | 100 |
+  | Performance | 80–86 (target 90 not reached) |
+
+  - What was done: Leaflet is split out of the initial load.
+  - Main remaining cost: React + framer-motion on the critical path. A static first-paint shell or `LazyMotion` would be the next step.

@@ -9,7 +9,7 @@ const VARIANTS: Record<ButtonVariant, string> = {
   soft: 'bg-primary-soft text-primary-ink hover:brightness-[.97] active:brightness-95',
   outline: 'bg-surface text-primary-ink border-2 border-line hover:border-primary active:brightness-95',
   alarm: 'bg-alarm text-on-alarm hover:brightness-95 active:brightness-90 shadow-soft font-bold',
-  alarmOutline: 'bg-surface text-alarm border-2 border-alarm hover:bg-alarm/5 active:brightness-95 font-bold',
+  alarmOutline: 'bg-surface text-alarm border-2 border-alarm hover:bg-alarm/5 active:brightness-95 !font-bold',
   safe: 'bg-safe text-on-safe hover:brightness-95 active:brightness-90 shadow-soft font-bold',
   ghost: 'bg-transparent text-primary hover:bg-primary-soft active:brightness-95',
 };

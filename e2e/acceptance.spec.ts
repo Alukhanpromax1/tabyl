@@ -189,7 +189,7 @@ test('8 · kk ↔ ru switch changes all visible text on the finder page', async 
     let s = await finder.locator('body').innerText();
     for (const d of data) s = s.split(d).join(' ');
     // the language switch names each language in itself (ҚАЗ / РУС) — that is correct
-    return s.replace(/\bҚАЗ\b|ҚАЗ|РУС/g, ' ');
+    return s.replace(/ҚАЗ|РУС|— Қазақша|— Русский/g, ' ');
   };
   const kk = await uiText();
   expect(kk).toMatch(KK_ONLY);
