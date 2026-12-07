@@ -8,7 +8,7 @@ import type { Session, Topic } from './types';
  */
 export function useLive<T>(
   fetcher: () => Promise<T>,
-  topics: (Topic | null | undefined | false)[],
+  topics: (Topic | null | undefined | false | '')[],
   deps: unknown[] = [],
   pollMs = 4000,
 ) {
