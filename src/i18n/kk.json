@@ -326,7 +326,7 @@
     "speech_no": "сөйлемейтін ",
     "speech_few_words": "аз сөйлейтін ",
     "speech_yes": "",
-    "placeCoords": "координаттары {{lat}}, {{lng}}",
+    "placeCoords": "координаттары {{latitude}}, {{longitude}}",
     "placeUnknown": "осы",
     "countdown": "Отбасы жауабын күтуде: {{time}}",
     "parentReplied": "Отбасы жауап берді",

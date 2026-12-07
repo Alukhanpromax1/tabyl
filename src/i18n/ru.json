@@ -331,7 +331,7 @@
     "speech_no": "неговорящий ",
     "speech_few_words": "почти не говорящий ",
     "speech_yes": "",
-    "placeCoords": "координаты {{lat}}, {{lng}}",
+    "placeCoords": "координаты {{latitude}}, {{longitude}}",
     "placeUnknown": "здесь",
     "countdown": "Ждём ответа семьи: {{time}}",
     "parentReplied": "Семья ответила",

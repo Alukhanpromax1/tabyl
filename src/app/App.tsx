@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react';
 import { HashRouter, Route, Routes } from 'react-router-dom';
 import { ToastHost } from '../components/Toast';
 import { PageSkeleton } from '../components/Page';
+import { BackendProvider } from '../lib/backend';
 
 const Landing = lazy(() => import('../features/landing/Landing'));
 const Onboarding = lazy(() => import('../features/onboarding/Onboarding'));
@@ -21,6 +22,7 @@ const Gallery = import.meta.env.DEV ? lazy(() => import('../features/dev/Gallery
 export function App() {
   return (
     <HashRouter>
+      <BackendProvider>
       <Suspense fallback={<PageSkeleton />}>
         <Routes>
           <Route path="/" element={<Landing />} />
@@ -40,6 +42,7 @@ export function App() {
           {Gallery && <Route path="/dev/illustrations" element={<Gallery />} />}
         </Routes>
       </Suspense>
+      </BackendProvider>
       <ToastHost />
     </HashRouter>
   );

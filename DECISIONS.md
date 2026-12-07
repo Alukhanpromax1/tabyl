@@ -15,3 +15,39 @@ Every assumption made while building Tabyl, so the team can review or reverse it
   (the dark `--bg`) in dark mode, because white on the lighter dark-mode `#3FB5B0` / `#FF6B6B` / `#4ADE80` fails WCAG AA.
   No new hues were introduced.
 - **Deploy workflow** runs on `main` and on `claude/**` branches so the working branch deploys before merge.
+
+## Data layer (M2)
+
+- **One `Backend` interface, two implementations.** UI code only calls `useBackend()`. Public pages (finder, helper)
+  are authorised by unguessable tokens; the parent area by login. LocalBackend mirrors the planned RLS/RPC rules so
+  both modes behave the same.
+- **`responds_to_name` is `'yes' | 'no' | 'sometimes'`**, not a boolean: the wizard asks "Иә / Жоқ / Кейде" and
+  collapsing "Кейде" into yes/no would lose useful information for the finder text.
+- **Extra incident columns** (`finder_*`, `finder_contact_at`, `parent_replied_at`, `escalate102`,
+  `voice_requested_at`, `lost_at`, `found_at`, `last_seen_at`, `summary`) were added to drive the state machine and
+  the History summary.
+- **Realtime = ping and refetch.** Every change publishes topic pings (`incident:<id>`, `child:<id>`,
+  `tag:<token>`, `helper:<token>`); listeners refetch through the same authorised calls. Local mode uses
+  BroadcastChannel (+ `storage` event fallback); Supabase mode uses Realtime broadcast + a 4 s poll as a safety net.
+- **Messages are stored language-neutral** where possible (`qr:<key>` quick replies, `sys:<key>|{params}` system
+  lines) so the parent and finder each read them in their own language.
+- **A helper's "Таптым!" does not close the incident by itself.** It notifies the parent immediately with the
+  helper's location; the parent confirms "Табылды". Reason: anyone holding a forwarded helper link could otherwise end
+  the search and delete the photo. Finder/helper "found" is still modelled in the state machine for when the parent
+  confirms.
+- **The finder stops seeing the chat once the incident is closed**, and helper links return `{closed: true}` only.
+- **Fixed demo tag token** `Tb7kQ2xV9pLw4rTz8bNc3a` (random, not derived from any name) so a QR printed for the jury
+  keeps working after "Reset demo". Real tags use 22-char random base62 tokens.
+- **Demo password** is `tabyl-demo-2026` (shown in the demo panel); it must be ≥ 8 chars like any password.
+- **Demo notes for the finder are bilingual** (kk + ru on two lines) because a parent types one free-text note.
+- **Section 9 was cut off in the PDF** after `future`. The partially visible last line looked like a `pilot` entry
+  mentioning "30"; it was reconstructed as `pilot: { kk: 'Шымкентте 30 отбасымен пилот', … }`. Please confirm.
+
+## Demo location (Overpass, 7 Dec 2026)
+
+- Queried the Overpass API (mirror overpass.kumi.systems, OSM base 2026-07) for water around central Shymkent.
+- **Default last-seen point:** «Технологический» bus stop on Тәуке хан даңғылы, **42.31955, 69.59254** — a public
+  spot ~350 m from the **Қызғалдақ субұрқағы (Tulip fountain, OSM way 113660325)** at Тәуке хан / Республика
+  avenues by Auezov University, and ~300 m from the fountains by ЦУМ. The Қошқар-ата river/canal is ~800 m south.
+- Finder demo position: by the Tulip fountain (42.32042, 69.58925). Simulated parent position for the "350 м"
+  distance: 42.32292, 69.59178. Map fallback centre: 42.3417, 69.5901 (from the brief).
