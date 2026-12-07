@@ -52,12 +52,14 @@ export default function Onboarding() {
       <header className="pt-[var(--safe-top)]">
         <div className="mx-auto flex h-16 w-full max-w-xl items-center gap-2 px-4">
           <Link to="/" aria-label={t('common.logoLabel')} className="rounded-lg">
-            <Logo size={28} label={false} />
+            {/* the wordmark yields to "Skip" on narrow phones (ru "Пропустить" is long) */}
+            <Logo size={28} label={false} className="max-[400px]:hidden" />
+            <Logo size={28} label={false} variant="mark" className="min-[401px]:hidden" />
           </Link>
           <div className="ml-auto flex items-center gap-1">
             <LangSwitch />
             {!last && (
-              <button type="button" onClick={finish} className="min-h-12 rounded-full px-4 text-[16px] font-semibold text-primary hover:bg-primary-soft">
+              <button type="button" onClick={finish} className="min-h-12 shrink-0 rounded-full px-3.5 text-[16px] font-semibold text-primary hover:bg-primary-soft">
                 {t('onboarding.skip')}
               </button>
             )}

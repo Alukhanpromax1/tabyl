@@ -249,8 +249,17 @@ button {
   }
 }
 
+/* fieldsets default to min-width: min-content and would push rows past narrow screens */
+fieldset {
+  min-width: 0;
+}
+
 /* Leaflet tweaks so the map follows the design system */
 .leaflet-container {
+  /* keep Leaflet's internal z-indexes (panes 400, controls 1000) inside the map,
+     so sticky headers, sheets and the fixed action button stay on top */
+  isolation: isolate;
+  z-index: 0;
   font-family: var(--font-sans);
   background: var(--primary-soft);
   border-radius: 20px;

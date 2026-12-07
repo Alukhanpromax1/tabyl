@@ -135,7 +135,7 @@ export function Chat({ messages, pending = [], viewer, viewerHelperId, quick = [
               placeholder={t('finder.chatPh')}
               maxLength={500}
               autoComplete="off"
-              className="min-h-14 flex-1 rounded-[16px] border-2 border-line bg-bg px-4 text-[17px] focus:border-primary focus:outline-none"
+              className="min-h-14 min-w-0 flex-1 rounded-[16px] border-2 border-line bg-bg px-4 text-[17px] focus:border-primary focus:outline-none"
             />
             <button
               type="submit"

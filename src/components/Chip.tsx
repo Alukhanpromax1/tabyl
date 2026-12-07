@@ -39,7 +39,7 @@ export function StatusChip({
     muted: 'bg-primary-soft text-muted',
   } as const;
   return (
-    <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[14px] font-bold ${tones[tone]}`}>
+    <span className={`inline-flex max-w-full items-center gap-1.5 rounded-full px-3 py-1 text-[14px] font-bold ${tones[tone]}`}>
       {icon}
       {children}
     </span>

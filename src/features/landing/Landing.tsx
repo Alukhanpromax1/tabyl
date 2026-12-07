@@ -50,9 +50,10 @@ export default function Landing() {
   return (
     <div className="min-h-dvh bg-bg">
       <header className="sticky top-0 z-50 bg-bg/85 pt-[var(--safe-top)] backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-5xl items-center gap-2 px-4 sm:px-6">
+        <div className="mx-auto flex h-16 max-w-5xl items-center gap-2 px-4 max-[300px]:px-2 sm:px-6">
           <Link to="/" aria-label={t('common.logoLabel')} className="rounded-lg">
-            <Logo size={30} label={false} />
+            <Logo size={30} label={false} className="max-[300px]:hidden" />
+            <Logo size={30} label={false} variant="mark" className="min-[301px]:hidden" />
           </Link>
           <div className="ml-auto flex items-center gap-1">
             <ThemeToggle />
@@ -114,12 +115,12 @@ export default function Landing() {
         <section className="mx-auto max-w-5xl px-4 sm:px-6" aria-label={t('landing.howTitle')}>
           <ul className="grid gap-3 md:grid-cols-3">
             {BENEFITS.map(({ k, icon: Icon }, i) => (
-              <motion.li key={k} {...rise(i)} className="flex gap-4 rounded-[22px] border border-line/70 bg-surface p-5 shadow-soft">
+              <motion.li key={k} {...rise(i)} className="flex gap-4 rounded-[22px] border border-line/70 bg-surface p-5 shadow-soft max-[300px]:flex-col max-[300px]:gap-3">
                 <span className="grid size-12 shrink-0 place-items-center rounded-[14px] bg-primary-soft text-primary" aria-hidden="true">
                   <Icon className="size-6" />
                 </span>
-                <div>
-                  <h2 className="text-[18px] leading-tight">{t(`landing.${k}Title`)}</h2>
+                <div className="min-w-0">
+                  <h2 className="text-[18px] leading-tight [overflow-wrap:anywhere]">{t(`landing.${k}Title`)}</h2>
                   <p className="mt-1 text-[15.5px] leading-snug text-muted">{t(`landing.${k}Text`)}</p>
                 </div>
               </motion.li>

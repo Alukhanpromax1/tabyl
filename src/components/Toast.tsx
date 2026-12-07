@@ -34,7 +34,7 @@ export function ToastHost() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.2, ease: [0.2, 0.8, 0.2, 1] }}
-            className="pointer-events-auto flex max-w-md items-center gap-2.5 rounded-2xl bg-primary-ink px-4 py-3 text-[15px] font-medium text-surface shadow-lift"
+            className="pointer-events-auto flex min-w-0 max-w-full items-center gap-2.5 [overflow-wrap:anywhere] sm:max-w-md rounded-2xl bg-primary-ink px-4 py-3 text-[15px] font-medium text-surface shadow-lift"
           >
             {t.tone === 'success' ? (
               <CheckCircle2 className="size-5 shrink-0" aria-hidden="true" />

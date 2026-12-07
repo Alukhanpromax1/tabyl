@@ -259,7 +259,7 @@ function Wizard({ existing }: { existing: Child | null }) {
   return (
     <div className="min-h-dvh bg-bg">
       <header className="sticky top-0 z-30 bg-bg/90 pt-[var(--safe-top)] backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-xl items-center gap-2 px-4">
+        <div className="mx-auto flex h-16 max-w-xl items-center gap-2 px-4 max-[300px]:gap-0.5 max-[300px]:px-2">
           <button
             type="button"
             onClick={() => (step > 1 ? void go(step - 1) : nav(editing ? '/app/profile' : '/'))}
@@ -268,8 +268,8 @@ function Wizard({ existing }: { existing: Child | null }) {
           >
             <ChevronLeft className="size-6" aria-hidden="true" />
           </button>
-          <p className="text-[15px] font-semibold text-muted">{editing ? t('setup.editTitle') : t('setup.title')}</p>
-          <div className="ml-auto flex items-center gap-1">
+          <p className="line-clamp-2 min-w-0 text-[15px] font-semibold leading-tight text-muted max-[300px]:sr-only">{editing ? t('setup.editTitle') : t('setup.title')}</p>
+          <div className="ml-auto flex shrink-0 items-center gap-1">
             <LangSwitch />
             {editing && (
               <button type="button" onClick={() => nav('/app/profile')} aria-label={t('common.close')} className="grid size-12 place-items-center rounded-full text-primary-ink hover:bg-primary-soft">

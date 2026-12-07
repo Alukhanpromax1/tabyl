@@ -88,7 +88,7 @@ export default function ParentHome() {
           </section>
         ) : (
           <section className="flex items-center gap-4 rounded-[20px] bg-surface p-5 shadow-soft" aria-label={t('profile.child')}>
-            <ChildAvatar className="size-16 shrink-0" />
+            <ChildAvatar className="size-16 shrink-0 max-[300px]:hidden" />
             <div className="min-w-0 flex-1">
               <h1 className="text-[24px] leading-tight" data-testid="child-name">
                 {child.first_name}, {child.age}

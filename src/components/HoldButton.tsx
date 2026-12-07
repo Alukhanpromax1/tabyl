@@ -100,7 +100,7 @@ export function HoldButton({ label, hint, ariaLabel, onConfirm, duration = 1000 
             strokeDashoffset={C * (1 - progress)}
           />
         </svg>
-        <span className="relative px-6 text-center text-[30px] font-extrabold leading-tight tracking-[-0.02em]">{label}</span>
+        <span className="relative px-6 text-center text-[clamp(18px,7.5vw,30px)] font-extrabold max-[300px]:px-3 leading-tight tracking-[-0.02em]">{label}</span>
       </button>
       <p className="text-[15px] font-medium text-muted">{hint}</p>
     </div>

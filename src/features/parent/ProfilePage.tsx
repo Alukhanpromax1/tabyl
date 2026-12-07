@@ -20,7 +20,7 @@ import { toast } from '../../components/Toast';
 function Section({ title, children, action }: { title: string; children: React.ReactNode; action?: React.ReactNode }) {
   return (
     <section className="rounded-[22px] border border-line/70 bg-surface p-4 shadow-soft sm:p-5" aria-label={title}>
-      <div className="mb-3 flex items-center justify-between gap-3">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
         <h2 className="text-[18px]">{title}</h2>
         {action}
       </div>
@@ -63,7 +63,7 @@ function Switch({ checked, onChange, label, icon }: { checked: boolean; onChange
       className="flex min-h-14 w-full items-center gap-3 rounded-[14px] px-1 text-left text-[16px] font-semibold text-text"
     >
       <span className="text-primary">{icon}</span>
-      <span className="flex-1">{label}</span>
+      <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{label}</span>
       <span className={`relative h-7 w-12 rounded-full transition-colors duration-200 ${checked ? 'bg-primary' : 'bg-line'}`} aria-hidden="true">
         <span className={`absolute top-0.5 size-6 rounded-full bg-white shadow-soft transition-transform duration-200 ease-tabyl ${checked ? 'translate-x-[22px]' : 'translate-x-0.5'}`} />
       </span>
@@ -195,9 +195,9 @@ export default function ProfilePage() {
 
         {/* settings */}
         <Section title={t('profile.settings')}>
-          <div className="mb-2 flex items-center justify-between gap-3">
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
             <span className="text-[16px] font-semibold text-text">{t('common.language')}</span>
-            <div role="radiogroup" aria-label={t('common.language')} className="flex rounded-full bg-primary-soft p-1">
+            <div role="radiogroup" aria-label={t('common.language')} className="flex rounded-full bg-primary-soft p-1 max-[300px]:w-full">
               {(['kk', 'ru'] as const).map((l) => (
                 <button
                   key={l}
@@ -205,7 +205,7 @@ export default function ProfilePage() {
                   role="radio"
                   aria-checked={i18n.language === l}
                   onClick={() => setLang(l)}
-                  className={`min-h-10 rounded-full px-4 text-[14.5px] font-semibold transition ${i18n.language === l ? 'bg-surface text-primary-ink shadow-soft' : 'text-primary-ink/70'}`}
+                  className={`min-h-10 rounded-full px-4 text-[14.5px] font-semibold transition max-[300px]:flex-1 max-[300px]:px-1 ${i18n.language === l ? 'bg-surface text-primary-ink shadow-soft' : 'text-primary-ink/70'}`}
                 >
                   {l === 'kk' ? t('common.langKkFull') : t('common.langRuFull')}
                 </button>
@@ -216,7 +216,7 @@ export default function ProfilePage() {
             <Switch checked={theme.theme === 'dark'} onChange={(v) => theme.set(v ? 'dark' : 'light')} label={t('profile.darkMode')} icon={<Moon className="size-5" aria-hidden="true" />} />
             <button type="button" onClick={testNotif} className="flex min-h-14 w-full items-center gap-3 px-1 text-left text-[16px] font-semibold text-text">
               <BellRing className="size-5 text-primary" aria-hidden="true" />
-              <span className="flex-1">{t('profile.notifTest')}</span>
+              <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{t('profile.notifTest')}</span>
               <ChevronRight className="size-5 text-muted" aria-hidden="true" />
             </button>
           </div>
@@ -225,11 +225,11 @@ export default function ProfilePage() {
         {/* links + account */}
         <Section title={t('profile.account')}>
           <dl className="mb-2 space-y-1 text-[15px]">
-            <div className="flex justify-between gap-3">
+            <div className="flex flex-wrap justify-between gap-x-3">
               <dt className="text-muted">{t('profile.email')}</dt>
-              <dd className="truncate font-medium text-text">{session.email}</dd>
+              <dd className="min-w-0 truncate font-medium text-text">{session.email}</dd>
             </div>
-            <div className="flex justify-between gap-3">
+            <div className="flex flex-wrap justify-between gap-x-3">
               <dt className="text-muted">{t('profile.mode')}</dt>
               <dd className="inline-flex items-center gap-1.5 font-medium text-text">
                 <Database className="size-4 text-primary" aria-hidden="true" />
@@ -240,17 +240,17 @@ export default function ProfilePage() {
           <div className="divide-y divide-line/70 border-t border-line/70">
             <Link to="/privacy" className="flex min-h-14 items-center gap-3 px-1 text-[16px] font-semibold text-text">
               <ShieldCheck className="size-5 text-primary" aria-hidden="true" />
-              <span className="flex-1">{t('profile.privacy')}</span>
+              <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{t('profile.privacy')}</span>
               <ChevronRight className="size-5 text-muted" aria-hidden="true" />
             </Link>
             <Link to="/about" className="flex min-h-14 items-center gap-3 px-1 text-[16px] font-semibold text-text">
               <FileText className="size-5 text-primary" aria-hidden="true" />
-              <span className="flex-1">{t('profile.about')}</span>
+              <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{t('profile.about')}</span>
               <ChevronRight className="size-5 text-muted" aria-hidden="true" />
             </Link>
             <button type="button" onClick={logout} className="flex min-h-14 w-full items-center gap-3 px-1 text-left text-[16px] font-semibold text-text">
               <LogOut className="size-5 text-primary" aria-hidden="true" />
-              <span className="flex-1">{t('auth.logout')}</span>
+              <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{t('auth.logout')}</span>
             </button>
           </div>
         </Section>

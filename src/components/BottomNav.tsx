@@ -16,9 +16,9 @@ export function BottomNav() {
       aria-label={t('nav.label')}
       className="no-print fixed inset-x-0 bottom-0 z-[600] border-t border-line bg-surface/95 backdrop-blur-md pb-[var(--safe-bottom)]"
     >
-      <ul className="mx-auto grid h-16 max-w-2xl grid-cols-4">
+      <ul className="mx-auto grid h-16 max-w-2xl grid-cols-4 overflow-hidden">
         {items.map(({ to, end, icon: Icon, key }) => (
-          <li key={to}>
+          <li key={to} className="min-w-0">
             <NavLink
               to={to}
               end={end}
@@ -30,11 +30,11 @@ export function BottomNav() {
               {({ isActive }) => (
                 <>
                   <span
-                    className={`flex h-7 w-14 items-center justify-center rounded-full transition-colors duration-200 ${isActive ? 'bg-primary-soft' : ''}`}
+                    className={`flex h-7 w-14 max-w-full items-center justify-center rounded-full transition-colors duration-200 ${isActive ? 'bg-primary-soft' : ''}`}
                   >
                     <Icon className="size-[22px]" strokeWidth={2} aria-hidden="true" />
                   </span>
-                  <span>{t(key)}</span>
+                  <span className="max-w-full truncate px-0.5 max-[300px]:sr-only">{t(key)}</span>
                 </>
               )}
             </NavLink>

@@ -19,7 +19,7 @@ export function LangSwitch({ compact = false }: { compact?: boolean }) {
           aria-pressed={current === l}
           aria-label={l === 'kk' ? t('common.langKkFull') : t('common.langRuFull')}
           onClick={() => setLang(l)}
-          className={`min-h-10 min-w-12 rounded-full px-3 text-[14px] font-bold transition duration-200 ease-tabyl
+          className={`min-h-10 min-w-12 rounded-full px-3 text-[14px] font-bold transition duration-200 ease-tabyl max-[300px]:min-w-9 max-[300px]:px-1.5
             ${compact ? 'min-w-11 px-2.5' : ''}
             ${current === l ? 'bg-surface text-primary-ink shadow-soft' : 'text-muted hover:text-primary-ink'}`}
         >
@@ -40,7 +40,7 @@ export function ThemeToggle() {
       onClick={toggle}
       aria-label={dark ? t('common.themeLight') : t('common.themeDark')}
       title={dark ? t('common.themeLight') : t('common.themeDark')}
-      className="inline-flex size-12 items-center justify-center rounded-full text-primary-ink hover:bg-primary-soft transition"
+      className="inline-flex size-12 items-center justify-center rounded-full text-primary-ink hover:bg-primary-soft transition max-[300px]:hidden"
     >
       {dark ? <Sun className="size-5" aria-hidden="true" /> : <Moon className="size-5" aria-hidden="true" />}
     </button>
@@ -62,7 +62,7 @@ export function TopBar({ back, title, right, logo = 'full', theme = false, lang 
   const nav = useNavigate();
   return (
     <header className="sticky top-0 z-[500] bg-bg/90 backdrop-blur-md pt-[var(--safe-top)]">
-      <div className="mx-auto flex h-16 max-w-2xl items-center gap-2 px-4">
+      <div className="mx-auto flex h-16 max-w-2xl items-center gap-2 px-4 max-[300px]:gap-1 max-[300px]:px-2">
         {back && (
           <button
             type="button"
@@ -77,10 +77,12 @@ export function TopBar({ back, title, right, logo = 'full', theme = false, lang 
           <h1 className="line-clamp-2 min-w-0 text-[19px] leading-tight">{title}</h1>
         ) : logo ? (
           <Link to={logoTo} aria-label={t('common.logoLabel')} className="rounded-lg">
-            <Logo variant={logo} size={30} label={false} />
+            {/* at 200% zoom on a small phone (~195 px) the wordmark gives way to the mark */}
+            <Logo variant={logo} size={30} label={false} className={logo === 'full' ? 'max-[300px]:hidden' : ''} />
+            {logo === 'full' && <Logo variant="mark" size={30} label={false} className="min-[301px]:hidden" />}
           </Link>
         ) : null}
-        <div className="ml-auto flex items-center gap-1">
+        <div className="ml-auto flex shrink-0 items-center gap-1">
           {right}
           {theme && <ThemeToggle />}
           {lang && <LangSwitch />}
