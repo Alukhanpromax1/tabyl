@@ -51,3 +51,19 @@ Every assumption made while building Tabyl, so the team can review or reverse it
   avenues by Auezov University, and ~300 m from the fountains by ЦУМ. The Қошқар-ата river/canal is ~800 m south.
 - Finder demo position: by the Tulip fountain (42.32042, 69.58925). Simulated parent position for the "350 м"
   distance: 42.32292, 69.59178. Map fallback centre: 42.3417, 69.5901 (from the brief).
+
+## M5 — Lost mode and helper page
+
+- **Water data.** At runtime the app tries live Overpass (two CORS-friendly mirrors), then a localStorage cache (24 h), then the committed `src/data/shymkent-water.geojson`.
+  - The committed file was generated on 2026-12-07 from Overpass responses whose OSM base timestamp is **2026-07-28T02:16:18Z**.
+  - It covers 36 features: fountains, pools, `natural=water` and `waterway=*` within ~3.2 km of central Shymkent.
+  - Regenerate with `npm run water`; `node scripts/fetch-water.mjs --seed raw.json` rebuilds from saved responses.
+- **Water ranking.** "Бірінші тексеру" goes to the nearest vertex within 2.3 km. Duplicate segments (one canal split into many ways) are merged within 250 m.
+- **Sector order for helpers.** Sectors that contain water come first, nearest water first; the rest follow clockwise from north. The 6 sectors divide the 0.9 km ring.
+- **"Қосымша тексеру".** Derived from the child's attraction chips: cars → roads and parking, elevators → malls, lights → shop windows, animals.
+  - Shown as a checklist hint rather than map overlays, which avoids a second Overpass query during an emergency.
+- **The quick form is optional** ("Кейін толтыру"). With no point set, the rings centre on the parent's position, or on the city centre if that is unknown.
+- **Time in Lost mode.** The elapsed timer and the 5/15/30-minute prompts follow the demo speed (×1/×10/×60), like the finder countdown.
+- **Helper "Таптым!".** It posts a system line plus the helper's location, but does not close the incident. Only the parent closes it with "Табылды", which then runs the cleanup.
+  - In the demo (simulated positions) the helper's location is a point inside their own sector.
+- **Colour.** "Таптым!" uses the primary colour, not green: the brief reserves green for "Қауіпсіз" and "Табылды" only.

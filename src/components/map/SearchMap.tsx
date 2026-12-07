@@ -2,7 +2,7 @@ import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
 import { useEffect, useMemo } from 'react';
 import { Circle, MapContainer, Marker, Polygon, TileLayer, Tooltip, useMap, useMapEvents } from 'react-leaflet';
-import { RINGS, sectorLabelPoint, sectorPolygon, type LatLng, type RankedWater } from '../../lib/geo';
+import { RINGS, destination, sectorLabelPoint, sectorPolygon, type LatLng, type RankedWater } from '../../lib/geo';
 
 export type MarkerKind = 'finder' | 'lastSeen' | 'parent' | 'helper' | 'water' | 'waterFirst';
 
@@ -56,11 +56,21 @@ function dotIcon(fill: string, size = 18, ring = '#fff', text = '') {
   });
 }
 
-function labelIcon(text: string, color: string) {
+/** Sector badge: compact number/label in a soft card. */
+function labelIcon(text: string, color: string, active = false) {
   return L.divIcon({
     className: 'tabyl-label',
     iconSize: [0, 0],
-    html: `<span style="transform:translate(-50%,-50%);position:absolute;white-space:nowrap;font:800 13px Inter,sans-serif;color:${color};background:rgba(255,255,255,.85);padding:2px 8px;border-radius:999px">${text}</span>`,
+    html: `<span class="tabyl-sector${active ? ' is-active' : ''}" style="color:${color}">${text}</span>`,
+  });
+}
+
+/** Ring label: a solid pill sitting on the ring line (north edge). */
+function pillIcon(text: string, color: string) {
+  return L.divIcon({
+    className: 'tabyl-label',
+    iconSize: [0, 0],
+    html: `<span class="tabyl-pill" style="border-color:${color}">${text}</span>`,
   });
 }
 
@@ -161,15 +171,32 @@ export default function SearchMap({
               key={r.radiusM}
               center={[center.lat, center.lng]}
               radius={r.radiusM}
-              pathOptions={{ color: c.primary, weight: 2, opacity: 0.7, dashArray: i === 0 ? '6 8' : undefined, fillColor: c.primary, fillOpacity: 0.05 }}
-            >
-              {ringLabels && (
-                <Tooltip permanent direction="top" offset={[0, 0]} className="tabyl-ring-label">
-                  {ringLabels(r)}
-                </Tooltip>
-              )}
-            </Circle>
+              interactive={false}
+              pathOptions={{
+                color: c.primary,
+                weight: i === 0 ? 1.5 : 2,
+                opacity: 0.75,
+                dashArray: i === 0 ? '6 8' : undefined,
+                fillColor: c.primary,
+                fillOpacity: 0.045,
+              }}
+            />
           ))}
+        {rings &&
+          ringLabels &&
+          RINGS.map((r) => {
+            const p = destination(center, r.radiusM, 0);
+            return (
+              <Marker
+                key={`rl${r.radiusM}`}
+                position={[p.lat, p.lng]}
+                icon={pillIcon(ringLabels(r), c.primary)}
+                interactive={false}
+                keyboard={false}
+                zIndexOffset={-100}
+              />
+            );
+          })}
 
         {sectorIdx.map((i) => (
           <Polygon
@@ -186,8 +213,8 @@ export default function SearchMap({
         ))}
         {sectorLabel &&
           sectorIdx.map((i) => {
-            const p = sectorLabelPoint(center, i);
-            return <Marker key={`l${i}`} position={[p.lat, p.lng]} icon={labelIcon(sectorLabel(i), c.ink)} interactive={false} keyboard={false} />;
+            const p = sectorLabelPoint(center, i, undefined, undefined, 0.84);
+            return <Marker key={`l${i}`} position={[p.lat, p.lng]} icon={labelIcon(sectorLabel(i), c.ink, highlightSector === i || onlySector === i)} interactive={false} keyboard={false} />;
           })}
 
         {water.map((w) => (

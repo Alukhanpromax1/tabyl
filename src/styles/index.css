@@ -320,3 +320,39 @@ button {
   background: none;
   border: none;
 }
+
+.tabyl-pill {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+  font: 800 11.5px/1 var(--font-sans);
+  letter-spacing: 0.01em;
+  color: var(--primary-ink);
+  background: var(--surface);
+  border: 1.5px solid;
+  padding: 4px 8px;
+  border-radius: 999px;
+  box-shadow: 0 2px 8px rgba(11, 63, 63, 0.16);
+}
+
+.tabyl-sector {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+  font: 800 12px/1 var(--font-sans);
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  border: 1px solid var(--line);
+  padding: 5px 8px;
+  border-radius: 10px;
+  box-shadow: 0 1px 4px rgba(11, 63, 63, 0.12);
+}
+.tabyl-sector.is-active {
+  background: var(--warm);
+  border-color: var(--warm);
+  color: #1d2a2a !important;
+}
+
+/* headings on coloured blocks (alarm header, primary hero) take the block's text colour */
+.on-color :is(h1, h2, h3) {
+  color: inherit;
+}

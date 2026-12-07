@@ -72,9 +72,9 @@ export function sectorPolygon(center: LatLng, i: number, radiusM = SECTOR_RADIUS
 }
 
 /** Centre-ish point of a sector, for labels. */
-export function sectorLabelPoint(center: LatLng, i: number, radiusM = SECTOR_RADIUS_M, count = SECTOR_COUNT): LatLng {
+export function sectorLabelPoint(center: LatLng, i: number, radiusM = SECTOR_RADIUS_M, count = SECTOR_COUNT, at = 0.62): LatLng {
   const span = 360 / count;
-  return destination(center, radiusM * 0.62, i * span + span / 2);
+  return destination(center, radiusM * at, i * span + span / 2);
 }
 
 export function inSector(center: LatLng, p: LatLng, i: number, radiusM = SECTOR_RADIUS_M, count = SECTOR_COUNT) {
