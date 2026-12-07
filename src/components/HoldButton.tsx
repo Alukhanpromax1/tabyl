@@ -78,7 +78,7 @@ export function HoldButton({ label, hint, ariaLabel, onConfirm, duration = 1000 
         onKeyUp={(e) => {
           if (e.key === ' ' || e.key === 'Enter') stop();
         }}
-        className="relative grid size-[min(210px,56vw)] touch-none select-none place-items-center rounded-full bg-alarm text-on-alarm shadow-lift
+        className="relative grid size-[min(210px,56vw)] touch-none select-none place-items-center rounded-full bg-alarm text-on-alarm shadow-lift dark:bg-[#dc3c3d] dark:text-white
           transition-transform duration-200 ease-tabyl active:scale-[.98] focus-visible:outline-offset-8"
         style={{ WebkitTouchCallout: 'none' }}
       >

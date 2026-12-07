@@ -48,6 +48,58 @@ function BigQr({ onClose }: { onClose: () => void }) {
   );
 }
 
+/**
+ * Is anything readable or clickable under this rect? (the presenter toggle must never cover
+ * text, inputs or buttons: it steps aside while something is beneath it)
+ */
+function coversContent(el: HTMLElement): boolean {
+  const r = el.getBoundingClientRect();
+  const pts: [number, number][] = [
+    [r.left + 3, r.top + 3],
+    [r.right - 3, r.top + 3],
+    [r.left + 3, r.bottom - 3],
+    [r.right - 3, r.bottom - 3],
+    [r.left + r.width / 2, r.top + r.height / 2],
+  ];
+  for (const [x, y] of pts) {
+    for (const hit of document.elementsFromPoint(x, y)) {
+      if (el.contains(hit)) continue;
+      if (hit.closest('button, a, input, textarea, select, label, [role=button], [role=radio], [role=switch]')) return true;
+      const own = [...hit.childNodes].some((n) => n.nodeType === Node.TEXT_NODE && n.textContent!.trim());
+      if (own) return true;
+      if (hit === document.body || hit === document.documentElement) break;
+      break; // the topmost non-text layer (a card, the page) hides everything below it
+    }
+  }
+  return false;
+}
+
+function useStepAside(ref: React.RefObject<HTMLElement | null>, active: boolean) {
+  const [blocked, setBlocked] = useState(false);
+  useEffect(() => {
+    if (!active) return;
+    // give the page a free strip at the bottom so there is always a spot where the toggle sits clear
+    document.documentElement.classList.add('tabyl-presenter');
+    let raf = 0;
+    const check = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => ref.current && setBlocked(coversContent(ref.current)));
+    };
+    check();
+    const id = window.setInterval(check, 700);
+    window.addEventListener('scroll', check, { passive: true, capture: true });
+    window.addEventListener('resize', check);
+    return () => {
+      document.documentElement.classList.remove('tabyl-presenter');
+      cancelAnimationFrame(raf);
+      clearInterval(id);
+      window.removeEventListener('scroll', check, { capture: true });
+      window.removeEventListener('resize', check);
+    };
+  }, [active, ref]);
+  return blocked;
+}
+
 /** Floating, draggable presenter panel. Toggle: bottom-left button or the D key. */
 export function DemoPanel() {
   const { t, i18n } = useTranslation();
@@ -103,6 +155,9 @@ export function DemoPanel() {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [allowed, set, publicPage]);
+
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  const blocked = useStepAside(toggleRef, visible && !open);
 
   if (!visible) return null;
 
@@ -164,11 +219,16 @@ export function DemoPanel() {
       <div ref={constraintsRef} className="pointer-events-none fixed inset-2 z-[990]" aria-hidden="true" />
       {!open && (
         <button
+          ref={toggleRef}
           type="button"
           onClick={() => setOpen(true)}
           aria-label={t('demo.open')}
           title={`${t('demo.open')} (D)`}
-          className="fixed bottom-[calc(env(safe-area-inset-bottom)+88px)] right-3 z-[995] grid size-11 place-items-center rounded-full border border-line bg-surface/70 text-primary-ink opacity-60 shadow-soft backdrop-blur-md transition hover:opacity-100 focus-visible:opacity-100"
+          className={`fixed bottom-[calc(env(safe-area-inset-bottom)+88px)] right-3 z-[995] grid size-11 place-items-center rounded-full border border-line bg-surface/70 text-primary-ink shadow-soft backdrop-blur-md transition-opacity duration-200 hover:opacity-100 focus-visible:opacity-100 ${
+            blocked ? 'pointer-events-none opacity-0' : 'opacity-60'
+          }`}
+          aria-hidden={blocked || undefined}
+          tabIndex={blocked ? -1 : undefined}
           data-testid="demo-toggle"
         >
           <Presentation className="size-5" aria-hidden="true" />
@@ -299,7 +359,7 @@ export function DemoPanel() {
                       role="radio"
                       aria-checked={speed === s}
                       onClick={() => set({ speed: s })}
-                      className={`min-h-8 rounded-full px-3 text-[12.5px] font-bold transition ${speed === s ? 'bg-surface text-primary-ink shadow-soft' : 'text-primary-ink/70'}`}
+                      className={`min-h-8 rounded-full px-3 text-[12.5px] font-bold transition ${speed === s ? 'bg-surface text-primary-ink shadow-soft' : 'text-primary-ink/80'}`}
                       data-testid={`demo-speed-${s}`}
                     >
                       ×{s}

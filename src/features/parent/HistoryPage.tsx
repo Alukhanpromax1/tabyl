@@ -189,7 +189,7 @@ export default function HistoryPage() {
                   role="tab"
                   aria-selected={filter === v}
                   onClick={() => setFilter(v)}
-                  className={`inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-[12px] px-3 text-[14.5px] font-semibold transition ${filter === v ? 'bg-surface text-primary-ink shadow-soft' : 'text-primary-ink/70'}`}
+                  className={`inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-[12px] px-3 text-[14.5px] font-semibold transition ${filter === v ? 'bg-surface text-primary-ink shadow-soft' : 'text-primary-ink/80'}`}
                 >
                   {label}
                   <span className="rounded-full bg-primary/10 px-1.5 text-[12px] font-bold tabular-nums">{n}</span>

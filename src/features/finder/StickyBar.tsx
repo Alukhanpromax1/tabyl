@@ -9,11 +9,11 @@ export function StickyBar({ onNotify }: { onNotify?: () => void }) {
     <div className="no-print fixed inset-x-0 bottom-0 z-[700] border-t border-line bg-surface/95 px-4 pb-[calc(var(--safe-bottom)+12px)] pt-3 backdrop-blur-md">
       <div className="mx-auto flex max-w-xl gap-2.5">
         {onNotify && (
-          <Button size="xl" className="flex-[1.3] !text-[18px]" onClick={onNotify} icon={<BellRing className="size-6" aria-hidden="true" />}>
+          <Button size="xl" className="flex-[1.3] !text-[19px]" onClick={onNotify} icon={<BellRing className="size-6" aria-hidden="true" />}>
             {t('finder.notify')}
           </Button>
         )}
-        <LinkButton href="tel:102" variant="alarmOutline" size="xl" className="flex-1 !text-[18px]" icon={<Phone className="size-6" aria-hidden="true" />}>
+        <LinkButton href="tel:102" variant="alarmOutline" size="xl" className="flex-1 !text-[19px]" icon={<Phone className="size-6" aria-hidden="true" />}>
           {t('finder.call102')}
         </LinkButton>
       </div>

@@ -206,7 +206,7 @@ export default function ProfilePage() {
                   role="radio"
                   aria-checked={i18n.language === l}
                   onClick={() => setLang(l)}
-                  className={`min-h-10 rounded-full px-4 text-[14.5px] font-semibold transition max-[300px]:flex-1 max-[300px]:px-1 ${i18n.language === l ? 'bg-surface text-primary-ink shadow-soft' : 'text-primary-ink/70'}`}
+                  className={`min-h-10 rounded-full px-4 text-[14.5px] font-semibold transition max-[300px]:flex-1 max-[300px]:px-1 ${i18n.language === l ? 'bg-surface text-primary-ink shadow-soft' : 'text-primary-ink/80'}`}
                 >
                   {l === 'kk' ? t('common.langKkFull') : t('common.langRuFull')}
                 </button>
@@ -256,7 +256,7 @@ export default function ProfilePage() {
           </div>
         </Section>
 
-        <Button variant="alarmOutline" onClick={() => setDel(true)} icon={<Trash2 className="size-5" aria-hidden="true" />} data-testid="delete-all">
+        <Button variant="alarmOutline" className="!text-[19px]" onClick={() => setDel(true)} icon={<Trash2 className="size-5" aria-hidden="true" />} data-testid="delete-all">
           {t('profile.deleteAll')}
         </Button>
       </Page>

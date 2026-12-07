@@ -333,18 +333,18 @@ export default function FinderPage() {
   return (
     <div className="finder-scope relative min-h-dvh pb-8">
       <TopBar logoTo={`/t/${token}`} />
-      <Page className="space-y-5 pt-1">
-        <section className="relative overflow-hidden rounded-[24px] bg-surface p-5 shadow-soft">
+      <Page className="space-y-4 pt-1">
+        <section className="relative overflow-hidden rounded-[24px] bg-surface px-5 pb-4 pt-3 shadow-soft">
           <PatternBg />
-          <FinderWelcome className="relative mx-auto -mt-1 mb-2 w-52" />
-          <h1 className="relative text-[26px] leading-tight" data-testid="finder-hello">
+          <FinderWelcome className="relative mx-auto mb-1 h-[min(140px,15dvh)] w-[210px] max-w-full" />
+          <h1 className="relative text-[clamp(22px,6.4vw,26px)] leading-tight" data-testid="finder-hello">
             {t('finder.hello', { name: tag.first_name, age: ageText })}
           </h1>
-          <p className="relative mt-3 text-[19px] leading-snug text-text">{explain}</p>
+          <p className="relative mt-2 text-[17.5px] leading-snug text-text">{explain}</p>
           {noteFor(tag, i18n.language) && (
-            <div className="relative mt-4 rounded-[16px] bg-primary-soft p-4">
-              <p className="text-[15px] font-bold text-primary-ink">{t('finder.noteLabel')}</p>
-              <p className="mt-1 whitespace-pre-line text-[17px] leading-snug text-primary-ink" data-testid="finder-note">
+            <div className="relative mt-3 rounded-[16px] bg-primary-soft px-4 py-3">
+              <p className="text-[14px] font-bold text-primary-ink">{t('finder.noteLabel')}</p>
+              <p className="mt-0.5 whitespace-pre-line text-[16.5px] leading-snug text-primary-ink" data-testid="finder-note">
                 {noteFor(tag, i18n.language)}
               </p>
             </div>
@@ -358,9 +358,12 @@ export default function FinderPage() {
           <Button size="xl" variant="soft" onClick={() => setView('calm')} icon={<HeartHandshake className="size-7" aria-hidden="true" />}>
             {t('finder.calm')}
           </Button>
-          <LinkButton href="tel:102" variant="alarmOutline" size="xl" icon={<Phone className="size-7" aria-hidden="true" />}>
-            {t('finder.call102')}
-          </LinkButton>
+          {/* stays in its place in the list, but sticks to the bottom edge while scrolled below it */}
+          <div className="sticky bottom-[calc(var(--safe-bottom)+10px)] z-10 rounded-[var(--radius-btn)] bg-bg">
+            <LinkButton href="tel:102" variant="alarmOutline" size="xl" icon={<Phone className="size-7" aria-hidden="true" />} data-testid="home-102">
+              {t('finder.call102')}
+            </LinkButton>
+          </div>
           <a href="tel:112" className="block min-h-12 py-2 text-center text-[16px] font-semibold text-muted underline-offset-4 hover:underline">
             {t('finder.unified')}
           </a>

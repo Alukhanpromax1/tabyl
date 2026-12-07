@@ -33,7 +33,8 @@ export function StatusChip({
   icon?: ReactNode;
 }) {
   const tones = {
-    safe: 'bg-safe text-on-safe',
+    // light: tinted chip with dark ink (white on #1F9D55 is only 3.5:1); dark: solid green with dark ink
+    safe: 'bg-safe/15 text-primary-ink ring-1 ring-inset ring-safe/50 [&>svg]:text-safe dark:bg-safe dark:text-on-safe dark:ring-0 dark:[&>svg]:text-on-safe',
     alarm: 'bg-alarm text-on-alarm',
     primary: 'bg-primary-soft text-primary-ink',
     muted: 'bg-primary-soft text-muted',

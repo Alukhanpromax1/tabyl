@@ -60,7 +60,7 @@ export function PoliceCard({ child, incident }: { child: Child; incident: Incide
                 role="radio"
                 aria-checked={lang === l}
                 onClick={() => setLang(l)}
-                className={`min-h-9 rounded-full px-3.5 text-[13px] font-bold transition ${lang === l ? 'bg-surface text-primary-ink shadow-soft' : 'text-primary-ink/70'}`}
+                className={`min-h-9 rounded-full px-3.5 text-[13px] font-bold transition ${lang === l ? 'bg-surface text-primary-ink shadow-soft' : 'text-primary-ink/80'}`}
               >
                 {l === 'kk' ? t('common.langKk') : t('common.langRu')}
               </button>

@@ -192,7 +192,7 @@ export default function AboutPage() {
           <div className="on-color mb-3 flex items-center gap-3 rounded-[20px] bg-primary p-4 text-on-primary shadow-soft">
             <Sprout className="size-6 shrink-0" aria-hidden="true" />
             <div>
-              <p className="text-[12.5px] font-bold uppercase tracking-[0.08em] opacity-80">{t('about.pilotTitle')}</p>
+              <p className="text-[12.5px] font-bold uppercase tracking-[0.08em]">{t('about.pilotTitle')}</p>
               <p className="text-[17px] font-bold">{lang === 'ru' ? evidence.pilot.ru : evidence.pilot.kk}</p>
             </div>
           </div>

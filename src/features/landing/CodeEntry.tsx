@@ -53,6 +53,7 @@ export function CodeEntry() {
           autoCapitalize="characters"
           spellCheck={false}
           maxLength={8}
+          size={8}
           aria-invalid={error || undefined}
           aria-describedby={error ? 'code-error' : undefined}
           className="min-h-12 min-w-0 flex-1 rounded-[14px] border border-line bg-bg px-3.5 font-mono text-[18px] font-bold tracking-[0.16em] text-text placeholder:font-sans placeholder:text-[15px] placeholder:font-medium placeholder:tracking-normal placeholder:text-muted focus:border-primary focus:outline-none"

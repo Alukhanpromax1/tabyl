@@ -409,13 +409,15 @@ fieldset {
 .tag-label img { width: 2.5cm; height: 2.5cm; }
 .tag-label-text { display: grid; gap: 0.8mm; }
 .tag-sticker { width: 4cm; height: 4cm; border-radius: 50%; display: grid; place-items: center; align-content: center; gap: 0.5mm; }
-.tag-sticker img { width: 1.9cm; height: 1.9cm; }
+.tag-sticker img { width: 1.75cm; height: 1.75cm; }
 .tag-sticker .tag-name { font-size: 7.5pt; }
-.tag-sticker .tag-cues { max-width: 3.3cm; }
+.tag-sticker .tag-cues { max-width: 3cm; flex-wrap: wrap; gap: 0.3mm 1.4mm; }
+.tag-sticker .tag-cues b { font-size: 5pt; }
+.tag-sticker .tag-cues svg { width: 2.2mm; height: 2.2mm; }
 .tag-sticker .tag-cues i { display: none; }
 .tag-neutral { width: 3.6cm; height: 4.2cm; border-radius: 3mm; display: grid; place-items: center; align-content: center; gap: 1.5mm; }
 .tag-neutral img { width: 3cm; height: 3cm; }
-.tag-neutral .tag-brand { font-size: 6.5pt; font-weight: 700; }
+.tag-neutral .tag-brand { font-size: 6.5pt; font-weight: 700; text-align: center; justify-content: center; }
 /* offline cues under the QR: icon + kk (bold) + ru */
 .tag-cues { display: flex; justify-content: center; gap: 1.6mm; list-style: none; margin: 0; padding: 0; }
 .tag-cues li { display: flex; align-items: center; gap: 0.7mm; color: #0b3f3f; }
@@ -435,3 +437,5 @@ fieldset {
 /* backup code under the QR (typed on the landing when a QR does not scan) */
 .tag-code { font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace; font-weight: 800; font-size: 7pt; letter-spacing: 0.12em; color: #0b3f3f; }
 .tag-band .tag-code { font-size: 9pt; }
+/* presenter mode: a free strip at the bottom where the floating toggle never covers content */
+html.tabyl-presenter #root { padding-bottom: 140px; }

@@ -37,7 +37,7 @@ function FinderPreview() {
       <div className="mt-2.5 space-y-1.5" aria-hidden="true">
         <div className="grid min-h-10 place-items-center rounded-[12px] bg-primary text-[13px] font-bold text-on-primary">{t('finder.notify')}</div>
         <div className="grid min-h-10 place-items-center rounded-[12px] bg-primary-soft text-[13px] font-semibold text-primary-ink">{t('finder.calm')}</div>
-        <div className="grid min-h-10 place-items-center rounded-[12px] border-2 border-alarm bg-surface text-[13px] font-bold text-alarm">{t('finder.call102')}</div>
+        <div className="grid min-h-10 place-items-center rounded-[12px] border-2 border-alarm bg-surface text-[13px] font-bold text-primary-ink">{t('finder.call102')}</div>
       </div>
     </div>
   );

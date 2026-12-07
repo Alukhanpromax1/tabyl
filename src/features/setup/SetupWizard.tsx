@@ -134,7 +134,7 @@ function Segmented<T extends string>({ value, options, onChange, label }: { valu
           role="radio"
           aria-checked={value === o.v}
           onClick={() => onChange(o.v)}
-          className={`min-h-12 rounded-[12px] text-[16px] font-semibold transition ${value === o.v ? 'bg-surface text-primary-ink shadow-soft' : 'text-primary-ink/70'}`}
+          className={`min-h-12 rounded-[12px] text-[16px] font-semibold transition ${value === o.v ? 'bg-surface text-primary-ink shadow-soft' : 'text-primary-ink/80'}`}
         >
           {o.label}
         </button>

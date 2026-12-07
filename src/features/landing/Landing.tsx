@@ -70,10 +70,10 @@ export default function Landing() {
         <section className="relative overflow-hidden">
           <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(90%_60%_at_80%_0%,var(--primary-soft),transparent_70%)]" aria-hidden="true" />
           <PatternBg />
-          <div className="relative mx-auto grid max-w-5xl items-center gap-6 px-4 pb-10 pt-4 sm:px-6 md:grid-cols-[1.05fr_1fr] md:gap-10 md:pb-16 md:pt-10">
+          <div className="relative mx-auto grid max-w-5xl grid-cols-[minmax(0,1fr)] items-center gap-4 px-4 pb-10 pt-2 sm:gap-6 sm:px-6 sm:pt-4 md:grid-cols-[1.05fr_1fr] md:gap-10 md:pb-16 md:pt-10">
             <div className="order-2 md:order-1">
               <motion.h1
-                className="text-balance text-[34px] leading-[1.08] tracking-[-0.025em] sm:text-[44px] md:text-[52px]"
+                className="text-balance text-[clamp(30px,8.6vw,40px)] leading-[1.1] tracking-[-0.025em] md:text-[48px]"
                 initial={reduce ? false : { opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.4 }}
@@ -81,25 +81,25 @@ export default function Landing() {
                 {t('landing.headline')}
               </motion.h1>
               <motion.p
-                className="mt-4 max-w-xl text-pretty text-[18px] leading-relaxed text-muted"
+                className="mt-3 max-w-xl text-pretty text-[16.5px] leading-snug text-muted sm:mt-4 sm:text-[18px] sm:leading-relaxed"
                 initial={reduce ? false : { opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.4, delay: 0.08 }}
               >
                 {t('landing.sub')}
               </motion.p>
+              <div className="mt-5 grid gap-3 sm:mt-7 sm:max-w-md">
+                <Button size="xl" onClick={demo} loading={busy} icon={<PlayCircle className="size-6" aria-hidden="true" />} data-testid="landing-demo">
+                  {t('landing.ctaDemo')}
+                </Button>
               {evidence.survey.headline && (
-                <p className="mt-3 flex items-start gap-2 text-[14.5px] font-semibold leading-snug text-primary-ink" data-testid="survey-line">
+                <p className="-mt-0.5 flex items-start gap-2 text-[14.5px] font-semibold leading-snug text-primary-ink" data-testid="survey-line">
                   <MessageSquareQuote className="mt-0.5 size-4.5 shrink-0 text-primary" aria-hidden="true" />
                   <Link to="/about" className="underline-offset-2 hover:underline">
                     {i18n.language === 'ru' ? evidence.survey.headline.ru : evidence.survey.headline.kk}
                   </Link>
                 </p>
               )}
-              <div className="mt-7 grid gap-3 sm:max-w-md">
-                <Button size="xl" onClick={demo} loading={busy} icon={<PlayCircle className="size-6" aria-hidden="true" />} data-testid="landing-demo">
-                  {t('landing.ctaDemo')}
-                </Button>
                 {session.data ? (
                   <Button variant="outline" onClick={() => nav('/app')} iconRight={<ArrowRight className="size-5" aria-hidden="true" />}>
                     {t('nav.home')}
@@ -118,7 +118,7 @@ export default function Landing() {
               </div>
             </div>
             <div className="order-1 md:order-2">
-              <HeroCity className="mx-auto w-full max-w-[460px] drop-shadow-[0_24px_40px_rgba(14,110,110,0.12)]" animate={!reduce} />
+              <HeroCity className="mx-auto max-h-[38vh] w-full max-w-[460px] drop-shadow-[0_24px_40px_rgba(14,110,110,0.12)] md:max-h-none" animate={!reduce} />
             </div>
           </div>
         </section>
@@ -166,24 +166,36 @@ export default function Landing() {
         {/* ── Why the first 60 minutes ── */}
         {stats.length > 0 && (
           <section className="mx-auto mt-14 max-w-5xl px-4 sm:px-6" aria-labelledby="stats-title">
-            <div className="on-color relative overflow-hidden rounded-[28px] bg-primary px-5 py-7 text-on-primary sm:px-8 sm:py-9">
-              <PatternBg className="text-on-primary opacity-[.08]" />
-              <h2 id="stats-title" className="relative text-[24px] sm:text-[28px]">
+            <div className="relative overflow-hidden rounded-[28px] border border-primary/15 bg-primary-soft px-5 py-7 text-primary-ink dark:border-line dark:bg-surface dark:text-text sm:px-8 sm:py-9">
+              <PatternBg className="text-primary opacity-[.06]" />
+              <h2 id="stats-title" className="relative text-[24px] !text-primary-ink sm:text-[28px] dark:!text-text">
                 {t('landing.statsTitle')}
               </h2>
-              <dl className="relative mt-6 grid gap-6 md:grid-cols-3">
+              <dl className="relative mt-5 grid gap-3">
                 {stats.map((s, i) => (
-                  <motion.div key={s.id} {...rise(i)} className="border-t border-white/20 pt-4">
-                    <dt className="text-[34px] font-extrabold leading-none tracking-tight tabular-nums">{publicValue(s)}</dt>
-                    <dd className="mt-2 text-[15.5px] leading-snug opacity-90">{evidenceLabel(s, i18n.language)}</dd>
-                    <dd className="mt-2 text-[12.5px] opacity-70">
-                      {s.url ? (
-                        <a href={s.url} target="_blank" rel="noreferrer" className="underline underline-offset-2">
-                          {publicSource(s)}
-                        </a>
-                      ) : (
-                        publicSource(s)
-                      )}
+                  <motion.div
+                    key={s.id}
+                    {...rise(i)}
+                    className="grid gap-x-5 gap-y-1.5 rounded-[20px] bg-surface/85 p-4 shadow-soft dark:bg-bg/60 sm:grid-cols-[minmax(0,15rem)_1fr] sm:items-center sm:p-5"
+                  >
+                    <dt
+                      className={`whitespace-nowrap font-extrabold leading-none tracking-tight tabular-nums text-primary ${
+                        (publicValue(s) ?? '').length > 14 ? 'text-[clamp(20px,5.8vw,30px)]' : 'text-[clamp(28px,8vw,36px)]'
+                      }`}
+                    >
+                      {publicValue(s)}
+                    </dt>
+                    <dd className="min-w-0">
+                      <p className="text-[15.5px] leading-snug text-text">{evidenceLabel(s, i18n.language)}</p>
+                      <p className="mt-1.5 text-[12.5px] text-muted">
+                        {s.url ? (
+                          <a href={s.url} target="_blank" rel="noreferrer" className="font-semibold underline underline-offset-2 hover:text-primary">
+                            {publicSource(s)}
+                          </a>
+                        ) : (
+                          publicSource(s)
+                        )}
+                      </p>
                     </dd>
                   </motion.div>
                 ))}
