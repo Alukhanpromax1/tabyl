@@ -1,17 +1,26 @@
 /**
  * Key screens for the README → docs/screens/*.png at 390×844 (Local mode, demo data).
  *
- *   npm run build && npm run screens
+ *   npm run screens
  *
- * Starts `vite preview`, drives the real app with Playwright (two pages of one context,
+ * Builds a Local-mode copy into dist-screens (empty Supabase env overrides .env.production),
+ * starts `vite preview`, drives the real app with Playwright (two pages of one context,
  * like two windows at the pitch), and writes one PNG per screen. Overpass is blocked so the
  * map uses the committed Shymkent water data — screenshots are reproducible offline.
  */
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';
 
+/** npx → vite: kill the whole process group so no preview server (and its Vite lock) is left behind */
+const killTree = (p) => {
+  try {
+    process.kill(-p.pid, 'SIGTERM');
+  } catch {
+    /* already gone */
+  }
+};
 const PORT = 4181;
 const BASE = `http://localhost:${PORT}/`;
 const OUT = resolve('docs/screens');
@@ -19,8 +28,13 @@ const TOKEN = 'Tb7kQ2xV9pLw4rTz8bNc3a';
 const LAST_SEEN = { latitude: 42.31955, longitude: 69.59254, accuracy: 12 };
 mkdirSync(OUT, { recursive: true });
 
-const server = spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort'], { stdio: 'ignore', env: { ...process.env, VITE_SUPABASE_URL: '' } });
-const stop = () => server.kill('SIGTERM');
+const LOCAL_ENV = { ...process.env, VITE_SUPABASE_URL: '', VITE_SUPABASE_ANON_KEY: '' };
+if (!process.argv.includes('--no-build')) {
+  const b = spawnSync('npx', ['vite', 'build', '--outDir', 'dist-screens', '--logLevel', 'warn'], { stdio: 'inherit', env: LOCAL_ENV });
+  if (b.status) process.exit(b.status);
+}
+const server = spawn('npx', ['vite', 'preview', '--outDir', 'dist-screens', '--port', String(PORT), '--strictPort'], { stdio: 'ignore', env: LOCAL_ENV, detached: true });
+const stop = () => killTree(server);
 process.on('exit', stop);
 
 async function waitForServer() {
@@ -32,7 +46,7 @@ async function waitForServer() {
     }
     await new Promise((r) => setTimeout(r, 250));
   }
-  throw new Error('vite preview did not start (run `npm run build` first)');
+  throw new Error('vite preview did not start');
 }
 
 const browser = await chromium.launch();

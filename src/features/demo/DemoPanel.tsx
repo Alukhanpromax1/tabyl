@@ -187,10 +187,13 @@ export function DemoPanel() {
               <GripHorizontal className="size-4 text-muted" aria-label={t('demo.drag')} />
               <p className="text-[14.5px] font-extrabold text-primary-ink">{t('demo.title')}</p>
               <span
-                className="ml-1 inline-flex items-center gap-1 rounded-full bg-surface px-2 py-0.5 text-[11.5px] font-bold text-primary-ink"
+                className={`ml-1 inline-flex min-w-0 items-center gap-1 rounded-full px-2 py-0.5 text-[11.5px] font-bold leading-tight ${
+                  backend.mode === 'supabase' ? 'bg-safe text-on-safe' : 'bg-warm text-[#14201f]'
+                }`}
                 data-testid="demo-mode"
+                data-mode={backend.mode}
               >
-                <Database className="size-3" aria-hidden="true" />
+                <Database className="size-3 shrink-0" aria-hidden="true" />
                 {backend.mode === 'supabase' ? t('demo.mode_supabase') : t('demo.mode_local')}
               </span>
               <button

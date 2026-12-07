@@ -108,3 +108,10 @@ The schema revokes `EXECUTE` on every function in `public` from `anon`/`authenti
 `src/lib/backend/supabase.test.ts` checks that every RPC the client sends exists in `schema.sql`, with the same parameter names and the right role grants.
 
 **Not verified here:** a live Supabase project (GoTrue, Storage API, Realtime). See the README's "verify manually" list.
+
+## Live project (pitch)
+
+- URL and anon key: `.env.production` (committed, public). Project ref `jsfwycvnwoysvaroxyzt`.
+- Re-run the schema after every change: `SUPABASE_ACCESS_TOKEN=… npm run db:sql -- supabase/schema.sql`, then `echo "select public.reset_demo();" | npm run db:sql`.
+- Two-phone check against the live project: `npm run live:check`.
+- Revoke the personal access token after the hackathon (Account → Access Tokens).

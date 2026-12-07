@@ -133,3 +133,13 @@ Every assumption made while building Tabyl, so the team can review or reverse it
 
   - What was done: Leaflet is split out of the initial load.
   - Main remaining cost: React + framer-motion on the critical path. A static first-paint shell or `LazyMotion` would be the next step.
+
+## Pitch prep (Dec 2026) — Part 1: Supabase live
+
+- **Project.** The access token may not list organizations or create projects (`Forbidden`), so the existing empty project `jsfwycvnwoysvaroxyzt` (ap-northeast-1, created the same day) is used instead of a new `tabyl` in eu-central-1. Moving region later means re-running `supabase/schema.sql` on a new project and changing `.env.production`.
+- **Keys.** `.env.production` commits only the project URL and the legacy **anon** JWT (public by design; RLS + token-gated functions protect the data). The DB password, access token and service/secret keys are never in the repo.
+- **Demo account** comes from the schema's DO block (no service key needed); `reset_demo()` reseeds it.
+- **Auth.** `site_url` = https://tabyl-ten.vercel.app, redirect allow-list includes it and the GitHub Pages URL; e-mail auto-confirm is on so demo sign-up works instantly.
+- **Local mode stays for tests.** Process env beats `.env.production` in Vite, so Playwright, `npm run screens` (builds its own `dist-screens`) and CI E2E pass empty `VITE_SUPABASE_*`.
+- **Mode badge.** The presenter panel shows "Live (Supabase)" on green or "Local — другой телефон не увидит" on amber, as asked by the team (the one English word is deliberate: it is a presenter-only label).
+- **Tools.** `npm run db:sql -- supabase/schema.sql` re-runs SQL on the live project; `npm run live:check` runs the two-phone check against it (RPC + parent/finder/chat/lost/found + `reset_demo()`).

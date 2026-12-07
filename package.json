@@ -15,7 +15,9 @@
     "evidence:md": "node --experimental-strip-types scripts/evidence-to-md.ts",
     "screens": "node scripts/screens.mjs",
     "sounds": "node --experimental-strip-types scripts/sounds.ts",
-    "water": "NODE_USE_ENV_PROXY=1 node scripts/fetch-water.mjs"
+    "water": "NODE_USE_ENV_PROXY=1 node scripts/fetch-water.mjs",
+    "live:check": "node scripts/live-check.mjs",
+    "db:sql": "bash scripts/sb-sql.sh"
   },
   "dependencies": {
     "@fontsource/inter": "^5.3.1",

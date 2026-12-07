@@ -2,3 +2,5 @@ dist
 node_modules
 src/data/shymkent-water.geojson
 package-lock.json
+dist-live
+dist-screens

@@ -7,3 +7,5 @@ dev-dist
 test-results
 playwright-report
 .DS_Store
+dist-live
+dist-screens
