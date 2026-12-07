@@ -3,8 +3,14 @@
  * Queries Overpass (several mirrors, retries) for natural=water, waterway=*, leisure=swimming_pool,
  * amenity=fountain around the demo point and the city centre, and writes compact GeoJSON.
  *   node scripts/fetch-water.mjs
+ *   node scripts/fetch-water.mjs --seed saved.json   (re-use saved raw Overpass responses: {part: response})
  */
-import { writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+
+// partial results are cached so a flaky mirror doesn't lose finished queries
+const CACHE = 'node_modules/.cache/overpass';
+mkdirSync(CACHE, { recursive: true });
 
 const CENTRES = [
   { lat: 42.31955, lng: 69.59254, r: 2600 }, // demo last-seen point («Технологический» аялдамасы)
@@ -35,7 +41,9 @@ function kindOf(t = {}) {
 }
 
 async function query(q) {
-  for (let attempt = 0; attempt < 18; attempt++) {
+  const file = `${CACHE}/${createHash('sha1').update(q).digest('hex')}.json`;
+  if (existsSync(file)) return JSON.parse(readFileSync(file, 'utf8'));
+  for (let attempt = 0; attempt < 30; attempt++) {
     const url = MIRRORS[attempt % MIRRORS.length];
     try {
       const ctrl = new AbortController();
@@ -43,7 +51,10 @@ async function query(q) {
       const res = await fetch(url, { method: 'POST', headers: { 'User-Agent': 'tabyl-build-script/1.0' }, body: new URLSearchParams({ data: `[out:json][timeout:80];${q}` }), signal: ctrl.signal });
       clearTimeout(tm);
       const text = await res.text();
-      if (text.startsWith('{')) return JSON.parse(text);
+      if (text.startsWith('{')) {
+        writeFileSync(file, text);
+        return JSON.parse(text);
+      }
     } catch {
       /* retry */
     }
@@ -54,7 +65,15 @@ async function query(q) {
 
 const byId = new Map();
 let stamp = '';
-for (const c of CENTRES) {
+const seedIdx = process.argv.indexOf('--seed');
+if (seedIdx > 0) {
+  const seed = JSON.parse(readFileSync(process.argv[seedIdx + 1], 'utf8'));
+  for (const d of Object.values(seed)) {
+    stamp = d.osm3s?.timestamp_osm_base ?? stamp;
+    for (const e of d.elements) byId.set(`${e.type}/${e.id}`, e);
+  }
+}
+for (const c of seedIdx > 0 ? [] : CENTRES) {
   const a = `(around:${c.r},${c.lat},${c.lng})`;
   for (const part of PARTS) {
     const d = await query(part(a));

@@ -300,3 +300,23 @@ button {
     display: none !important;
   }
 }
+
+.leaflet-tooltip.tabyl-ring-label {
+  background: var(--surface);
+  color: var(--primary-ink);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 12px;
+  padding: 2px 8px;
+  box-shadow: none;
+}
+.leaflet-tooltip.tabyl-ring-label::before {
+  display: none;
+}
+.tabyl-pin,
+.tabyl-dot,
+.tabyl-label {
+  background: none;
+  border: none;
+}

@@ -13,6 +13,7 @@ const TagPage = lazy(() => import('../features/parent/TagPage'));
 const HistoryPage = lazy(() => import('../features/parent/HistoryPage'));
 const ProfilePage = lazy(() => import('../features/parent/ProfilePage'));
 const IncidentPage = lazy(() => import('../features/parent/IncidentPage'));
+const ParentLayout = lazy(() => import('../features/parent/ParentLayout'));
 const FinderPage = lazy(() => import('../features/finder/FinderPage'));
 const HelperPage = lazy(() => import('../features/helper/HelperPage'));
 const PrivacyPage = lazy(() => import('../features/privacy/PrivacyPage'));
@@ -30,11 +31,13 @@ export function App() {
           <Route path="/login" element={<Auth mode="login" />} />
           <Route path="/register" element={<Auth mode="register" />} />
           <Route path="/setup" element={<SetupWizard />} />
-          <Route path="/app" element={<ParentHome />} />
-          <Route path="/app/tag" element={<TagPage />} />
-          <Route path="/app/history" element={<HistoryPage />} />
-          <Route path="/app/profile" element={<ProfilePage />} />
-          <Route path="/app/incident/:id" element={<IncidentPage />} />
+          <Route path="/app" element={<ParentLayout />}>
+            <Route index element={<ParentHome />} />
+            <Route path="tag" element={<TagPage />} />
+            <Route path="history" element={<HistoryPage />} />
+            <Route path="profile" element={<ProfilePage />} />
+            <Route path="incident/:id" element={<IncidentPage />} />
+          </Route>
           <Route path="/t/:token" element={<FinderPage />} />
           <Route path="/h/:helperToken" element={<HelperPage />} />
           <Route path="/privacy" element={<PrivacyPage />} />
