@@ -6,6 +6,7 @@ import { LazyMap, type MapMarker } from '../../components/map';
 import { RINGS, type LatLng, type RankedWater } from '../../lib/geo';
 import type { WaterSource } from '../../lib/overpass';
 import { distLabel } from '../../lib/format';
+import { evidence, evidenceLabel } from '../../data/evidence';
 import { Skeleton } from '../../components/Page';
 
 const EXTRA: Record<string, { key: string; icon: typeof Car }[]> = {
@@ -77,7 +78,7 @@ type Props = {
 };
 
 export function SearchSection({ incidentId, child, center, hasPoint, water, waterSource, waterLoading, markers, highlightSector = null }: Props) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [done, toggle] = useChecklist(incidentId);
   const extras = Array.from(
     new Map(child.attractions.flatMap((a) => EXTRA[a] ?? []).map((e) => [e.key, e])).values(),
@@ -112,7 +113,7 @@ export function SearchSection({ incidentId, child, center, hasPoint, water, wate
           label={t('lost.mapTitle')}
         />
         <Legend />
-        <p className="mt-2 text-[14px] leading-snug text-muted">{hasPoint ? t('lost.ringsLegend') : t('lost.pointNone')}</p>
+        <p className="mt-2 text-[14px] leading-snug text-muted">{hasPoint ? evidenceLabel(evidence.mapRings, i18n.language) : t('lost.pointNone')}</p>
       </div>
 
       {/* Water first */}

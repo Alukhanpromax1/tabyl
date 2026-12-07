@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Clock, MapPin, PhoneOff, Send, Volume2 } from 'lucide-react';
+import { Clock, MapPin, MapPinOff, PhoneOff, Send, Volume2 } from 'lucide-react';
 import type { Message } from '../lib/backend/types';
 import type { OutboxItem } from '../lib/outbox';
 import { quickText, renderMessage } from '../lib/messages';
@@ -51,9 +51,15 @@ export function Chat({ messages, pending = [], viewer, viewerHelperId, quick = [
         <header className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-3">
           {title && <h2 className="text-[18px]">{title}</h2>}
           {showNoPhones && (
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-primary-soft px-3 py-1 text-[13px] font-semibold text-primary-ink">
-              <PhoneOff className="size-3.5" aria-hidden="true" />
-              {t('finder.noPhones')}
+            <span className="flex flex-wrap gap-1.5" data-testid="chat-privacy">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-primary-soft px-3 py-1 text-[13px] font-semibold text-primary-ink">
+                <PhoneOff className="size-3.5 shrink-0" aria-hidden="true" />
+                {t('finder.noPhones')}
+              </span>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-primary-soft px-3 py-1 text-[13px] font-semibold text-primary-ink">
+                <MapPinOff className="size-3.5 shrink-0" aria-hidden="true" />
+                {t('finder.noAddress')}
+              </span>
             </span>
           )}
         </header>

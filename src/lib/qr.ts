@@ -1,6 +1,6 @@
 import QRCode from 'qrcode';
 
-export const BRAND = { primary: '#0E6E6E', ink: '#0B3F3F' };
+export const BRAND = { primary: '#0E6E6E', ink: '#0B3F3F', soft: '#E3F1F0' };
 
 const PIN = 'M100 198C100 198 28 132 28 90a72 72 0 0 1 144 0c0 42-72 108-72 108Z';
 const HOUSE = 'M100 54 137 85v34H63V85Z';
@@ -56,9 +56,9 @@ export async function qrDataUrl(text: string, size = 720): Promise<string> {
 }
 
 /** A downloadable PNG card: QR, mark, first name and the bilingual line (text drawn on canvas, not baked into illustrations). */
-export async function tagPng(text: string, name: string, lines: [string, string]): Promise<Blob> {
+export async function tagPng(text: string, name: string, lines: [string, string], cues: string[] = []): Promise<Blob> {
   const W = 1000;
-  const H = 1300;
+  const H = cues.length ? 1400 : 1300;
   const c = document.createElement('canvas');
   c.width = W;
   c.height = H;
@@ -84,6 +84,16 @@ export async function tagPng(text: string, name: string, lines: [string, string]
   ctx.fillStyle = '#4a5a59';
   ctx.font = '500 34px Inter, system-ui, sans-serif';
   ctx.fillText(lines[1], W / 2, 1170, W - 80);
+  if (cues.length) {
+    // offline cues: «Сөйлемейді / Не говорит» · «Айқайламаңыз / Не кричите» · «102»
+    ctx.fillStyle = BRAND.soft;
+    ctx.beginPath();
+    ctx.roundRect(40, 1230, W - 80, 120, 28);
+    ctx.fill();
+    ctx.fillStyle = BRAND.ink;
+    ctx.font = '700 30px Inter, system-ui, sans-serif';
+    ctx.fillText(cues.join('  ·  '), W / 2, 1290, W - 120);
+  }
   return new Promise((res) => c.toBlob((b) => res(b!), 'image/png'));
 }
 

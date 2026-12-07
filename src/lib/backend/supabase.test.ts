@@ -127,6 +127,7 @@ describe('SupabaseBackend ↔ schema.sql contract', () => {
     await b.escalate(inc);
     // public
     const tag = await b.getPublicTag(tok);
+    await b.findTagByCode('q7k-2xa');
     await b.logScan(tok, fix);
     await b.finderNotify(tok, fix, 'фонтан');
     await b.getFinderThread(tok, inc);
@@ -141,8 +142,10 @@ describe('SupabaseBackend ↔ schema.sql contract', () => {
     const fns = sqlFunctions();
     const anon = grantedTo('anon');
     const authed = grantedTo('authenticated');
-    const PUBLIC = /^(get_public_tag|log_scan|finder_|get_finder_thread|get_helper_view|helper_)/;
-    expect(calls.length).toBe(24);
+    const PUBLIC = /^(get_public_tag|tag_by_code|log_scan|finder_|get_finder_thread|get_helper_view|helper_)/;
+    expect(calls.length).toBe(25);
+    // the backup code is normalised before it leaves the device
+    expect(calls.find((c) => c.fn === 'tag_by_code')!.args.p_code).toBe('Q7K2XA');
     for (const c of calls) {
       const f = fns.get(c.fn);
       expect(f, `function ${c.fn} missing from schema.sql`).toBeDefined();

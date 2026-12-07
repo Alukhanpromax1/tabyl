@@ -28,6 +28,7 @@ import type {
 } from './types';
 import { uuid } from '../tokens';
 import { shortUserAgent } from '../device';
+import { normalizeCode } from '../tokens';
 import { DEMO_EMAIL, DEMO_PASSWORD } from '../../data/demo';
 
 const VOICE = 'voice';
@@ -368,6 +369,12 @@ export class SupabaseBackend implements Backend {
     const r = await this.rpc<(Omit<PublicTag, 'voice_clips'> & { voice_clips: ClipJson[] }) | null>('get_public_tag', { p_token: token });
     if (!r) return null;
     return { ...r, voice_clips: this.publicClips(r.voice_clips) };
+  }
+
+  async findTagByCode(code: string): Promise<string | null> {
+    const c = normalizeCode(code);
+    if (!c) return null;
+    return (await this.rpc<string | null>('tag_by_code', { p_code: c })) ?? null;
   }
 
   async logScan(token: string, fix: GeoFix | null): Promise<void> {

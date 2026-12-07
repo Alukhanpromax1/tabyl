@@ -38,6 +38,14 @@ export function CalmScreen({ tag, onBack, onPlayed, highlightVoice }: Props) {
       <main id="main" className="relative z-10 mx-auto max-w-xl space-y-5 px-4">
         <h1 className="text-[30px]">{t('calm.title')}</h1>
 
+        {/* survey: "what calms him" is what finders need most → child-specific first */}
+        {(tag.calms.length > 0 || tag.fears.length > 0) && (
+          <section className="space-y-2 rounded-[20px] bg-primary-soft p-5 text-[18px] leading-snug text-primary-ink" data-testid="calm-child">
+            {tag.calms.length > 0 && <p>{t('calm.hintCalms', { list: list(tag.calms) })}</p>}
+            {tag.fears.length > 0 && <p>{t('calm.hintFears', { list: list(tag.fears) })}</p>}
+          </section>
+        )}
+
         <section className="rounded-[20px] bg-surface/90 p-5 shadow-soft backdrop-blur">
           <h2 className="mb-3 text-[20px]">{t('calm.do')}</h2>
           <ul className="space-y-3">
@@ -68,13 +76,6 @@ export function CalmScreen({ tag, onBack, onPlayed, highlightVoice }: Props) {
           <h2 className="mb-3 text-[20px]">{t('calm.voiceTitle')}</h2>
           <VoicePlayer clips={tag.voice_clips} onPlayed={onPlayed} highlight={highlightVoice} emptyText={t('calm.voiceEmpty')} />
         </section>
-
-        {(tag.calms.length > 0 || tag.fears.length > 0) && (
-          <section className="space-y-2 rounded-[20px] bg-primary-soft p-5 text-[18px] leading-snug text-primary-ink">
-            {tag.calms.length > 0 && <p>{t('calm.hintCalms', { list: list(tag.calms) })}</p>}
-            {tag.fears.length > 0 && <p>{t('calm.hintFears', { list: list(tag.fears) })}</p>}
-          </section>
-        )}
 
         <section className="rounded-[20px] bg-surface/90 p-5 shadow-soft backdrop-blur">
           <h2 className="mb-2 text-[20px]">{t('finder.cardsTitle')}</h2>

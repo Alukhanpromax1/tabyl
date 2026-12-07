@@ -67,10 +67,12 @@ create table if not exists public.tags (
   id            uuid primary key default gen_random_uuid(),
   child_id      uuid not null references public.children (id) on delete cascade,
   public_token  text not null unique check (public_token ~ '^[0-9A-Za-z]{22}$'),
+  short_code    text unique check (short_code ~ '^[A-HJ-NP-Z2-9]{6}$'),
   active        boolean not null default true,
   created_at    timestamptz not null default now(),
   revoked_at    timestamptz
 );
+alter table public.tags add column if not exists short_code text unique check (short_code ~ '^[A-HJ-NP-Z2-9]{6}$');
 create index if not exists tags_child on public.tags (child_id);
 -- at most one active tag per child
 create unique index if not exists tags_one_active on public.tags (child_id) where active;
@@ -213,6 +215,26 @@ create trigger tabyl_on_auth_user_created after insert on auth.users
 -- ── internal helpers ────────────────────────────────────────────────────────
 
 -- 22 URL-safe characters from a uniform 62-symbol alphabet (no name, no id inside)
+-- 6-symbol backup code: 32-letter alphabet without 0/O/1/I (256 % 32 = 0, so no bias), unique
+create or replace function public.tabyl_code()
+returns text language plpgsql volatile set search_path = public, extensions as $$
+declare
+  alphabet constant text := 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  out text;
+  bytes bytea;
+  i int;
+begin
+  loop
+    out := '';
+    bytes := gen_random_bytes(6);
+    for i in 0 .. 5 loop
+      out := out || substr(alphabet, (get_byte(bytes, i) % 32) + 1, 1);
+    end loop;
+    exit when not exists (select 1 from public.tags where short_code = out);
+  end loop;
+  return out;
+end $$;
+
 create or replace function public.tabyl_token()
 returns text language plpgsql volatile set search_path = public, extensions as $$
 declare
@@ -382,7 +404,7 @@ begin
     notes_for_finder_ru = excluded.notes_for_finder_ru
   returning * into c;
   if not exists (select 1 from public.tags where child_id = c.id and active) then
-    insert into public.tags (child_id, public_token) values (c.id, public.tabyl_token());
+    insert into public.tags (child_id, public_token, short_code) values (c.id, public.tabyl_token(), public.tabyl_code());
   end if;
   perform public.tabyl_ping(public.tabyl_child_topics(c.id));
   return c;
@@ -426,7 +448,7 @@ begin
   if not public.tabyl_is_my_child(p_child) then raise exception 'forbidden' using errcode = '42501'; end if;
   old_topics := public.tabyl_child_topics(p_child);
   update public.tags set active = false, revoked_at = now() where child_id = p_child and active;
-  insert into public.tags (child_id, public_token) values (p_child, public.tabyl_token()) returning * into t;
+  insert into public.tags (child_id, public_token, short_code) values (p_child, public.tabyl_token(), public.tabyl_code()) returning * into t;
   perform public.tabyl_ping(old_topics || ('tag:' || t.public_token));
   return t;
 end $$;
@@ -572,6 +594,17 @@ begin
 end $$;
 
 -- ── public functions: finder (authorised by the tag token) ──────────────────
+
+-- backup code typed on the landing → the public token of an ACTIVE tag, nothing else
+create or replace function public.tag_by_code(p_code text)
+returns text language sql stable security definer set search_path = public as $$
+  select public_token from public.tags
+  where active and short_code = upper(regexp_replace(coalesce(p_code, ''), '[\s-]', '', 'g'))
+  limit 1;
+$$;
+
+-- tags created before the backup code existed get one
+update public.tags set short_code = public.tabyl_code() where short_code is null;
 
 create or replace function public.get_public_tag(p_token text)
 returns jsonb language plpgsql stable security definer set search_path = public as $$
@@ -812,7 +845,7 @@ begin
     'Ол сөйлемейді, бірақ бәрін түсінеді. Қолынан ұстамаңыз, жанында тұрыңыз.',
     'Он не говорит, но всё понимает. Не хватайте за руку, просто будьте рядом.',
     '2026-12-01T09:00:00Z');
-  insert into public.tags (id, child_id, public_token, created_at) values (demo_tag, demo_child, demo_token, '2026-12-01T09:00:00Z');
+  insert into public.tags (id, child_id, public_token, short_code, created_at) values (demo_tag, demo_child, demo_token, 'Q7K2XA', '2026-12-01T09:00:00Z');
   insert into public.voice_clips (id, child_id, label, storage_path, duration_s, placeholder, created_at) values
     ('00000000-0000-4000-8000-000000000010', demo_child, 'Айсұлтан, мама келе жатыр', 'demo:sounds/voice-1.wav', 3, true, '2026-12-01T09:00:00Z'),
     ('00000000-0000-4000-8000-000000000011', demo_child, 'Айсұлтан, мен сені жақсы көремін, тыныш отыр', 'demo:sounds/voice-2.wav', 4, true, '2026-12-01T09:00:01Z');
@@ -824,7 +857,7 @@ end $$;
 revoke execute on all functions in schema public from public, anon, authenticated;
 
 grant execute on function
-  public.get_public_tag(text), public.log_scan(text, double precision, double precision, int, text),
+  public.get_public_tag(text), public.tag_by_code(text), public.log_scan(text, double precision, double precision, int, text),
   public.finder_notify(text, double precision, double precision, int, text),
   public.get_finder_thread(text, uuid), public.finder_send(text, uuid, text, text),
   public.finder_escalate(text, uuid),

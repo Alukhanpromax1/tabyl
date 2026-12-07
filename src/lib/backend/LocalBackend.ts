@@ -25,7 +25,7 @@ import type {
   Topic,
   VoiceClip,
 } from './types';
-import { randomToken, uuid } from '../tokens';
+import { normalizeCode, randomCode, randomToken, uuid } from '../tokens';
 import { foundThenClose, transition, type MachineState } from '../incident/machine';
 import { shortUserAgent } from '../device';
 import {
@@ -35,6 +35,7 @@ import {
   DEMO_IDS,
   DEMO_PARENT_NAME,
   DEMO_PASSWORD,
+  DEMO_CODE,
   DEMO_TOKEN,
 } from '../../data/demo';
 
@@ -112,7 +113,15 @@ function migrate(db: Db): Db {
       delete c.notes_for_finder;
     }
   }
+  for (const t of db.tags) t.short_code ??= t.public_token === DEMO_TOKEN ? DEMO_CODE : uniqueCode(db);
   return db;
+}
+
+function uniqueCode(db: Db): string {
+  for (;;) {
+    const c = randomCode();
+    if (!db.tags.some((t) => t.short_code === c)) return c;
+  }
 }
 
 /** Seed: Айгерім (parent) + Айсұлтан (child) + fixed demo tag + 2 placeholder clips. */
@@ -130,6 +139,7 @@ export async function seedDemo(db: Db): Promise<void> {
     id: DEMO_IDS.tag,
     child_id: DEMO_IDS.child,
     public_token: DEMO_TOKEN,
+    short_code: DEMO_CODE,
     active: true,
     created_at: created,
     revoked_at: null,
@@ -353,6 +363,7 @@ export class LocalBackend implements Backend {
             id: uuid(),
             child_id: c.id,
             public_token: randomToken(),
+            short_code: uniqueCode(db),
             active: true,
             created_at: now(),
             revoked_at: null,
@@ -435,7 +446,7 @@ export class LocalBackend implements Backend {
             t.revoked_at = now();
             oldToken = t.public_token;
           }
-        const tag: Tag = { id: uuid(), child_id: childId, public_token: randomToken(), active: true, created_at: now(), revoked_at: null };
+        const tag: Tag = { id: uuid(), child_id: childId, public_token: randomToken(), short_code: uniqueCode(db), active: true, created_at: now(), revoked_at: null };
         db.tags.push(tag);
         return tag;
       },
@@ -705,6 +716,12 @@ export class LocalBackend implements Backend {
     const tag = db.tags.find((t) => t.public_token === token && t.active);
     if (!tag) throw new BackendError('not_found');
     return tag;
+  }
+
+  async findTagByCode(code: string): Promise<string | null> {
+    const c = normalizeCode(code);
+    if (!c) return null;
+    return this.read().tags.find((t) => t.short_code === c && t.active)?.public_token ?? null;
   }
 
   async logScan(token: string, fix: GeoFix | null): Promise<void> {

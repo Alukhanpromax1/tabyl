@@ -370,8 +370,9 @@ fieldset {
 }
 
 /* ───────────── Printed tag faces (physical sizes) ───────────── */
-.print-sheet.print-label { grid-template-columns: repeat(2, 5.8cm); grid-auto-rows: 3.8cm; gap: 10mm 16mm; }
+.print-sheet.print-label { grid-template-columns: repeat(2, 5.8cm); grid-auto-rows: 4.6cm; gap: 8mm 16mm; }
 .print-sheet.print-sticker { grid-template-columns: repeat(2, 4.8cm); grid-auto-rows: 4.8cm; gap: 10mm 20mm; }
+.print-sheet.print-neutral { grid-template-columns: repeat(3, 4.2cm); grid-auto-rows: 4.8cm; gap: 10mm 12mm; }
 .print-sheet.print-band { grid-template-columns: 18.8cm; grid-auto-rows: 3.3cm; gap: 1mm; }
 /* each cell = tag + 4 mm bleed; cut marks are short ticks pointing at the tag's corners */
 .print-cell {
@@ -403,15 +404,34 @@ fieldset {
 .tag-name { font-weight: 800; font-size: 10pt; line-height: 1.1; }
 .tag-kk { font-weight: 700; font-size: 6.5pt; line-height: 1.2; color: #0b3f3f; }
 .tag-ru { font-size: 6pt; line-height: 1.2; color: #4a5a59; }
-.tag-label { width: 5cm; height: 3cm; border-radius: 2mm; display: flex; align-items: center; gap: 2mm; padding: 2mm; }
-.tag-label img { width: 2.6cm; height: 2.6cm; }
+.tag-label { width: 5cm; height: 3.8cm; border-radius: 2mm; display: grid; align-content: center; gap: 1.2mm; padding: 2mm; }
+.tag-label-top { display: flex; align-items: center; gap: 2mm; }
+.tag-label img { width: 2.5cm; height: 2.5cm; }
 .tag-label-text { display: grid; gap: 0.8mm; }
-.tag-sticker { width: 4cm; height: 4cm; border-radius: 50%; display: grid; place-items: center; align-content: center; gap: 0.6mm; }
-.tag-sticker img { width: 2.3cm; height: 2.3cm; }
-.tag-sticker .tag-name { font-size: 8pt; }
+.tag-sticker { width: 4cm; height: 4cm; border-radius: 50%; display: grid; place-items: center; align-content: center; gap: 0.5mm; }
+.tag-sticker img { width: 1.9cm; height: 1.9cm; }
+.tag-sticker .tag-name { font-size: 7.5pt; }
+.tag-sticker .tag-cues { max-width: 3.3cm; }
+.tag-sticker .tag-cues i { display: none; }
+.tag-neutral { width: 3.6cm; height: 4.2cm; border-radius: 3mm; display: grid; place-items: center; align-content: center; gap: 1.5mm; }
+.tag-neutral img { width: 3cm; height: 3cm; }
+.tag-neutral .tag-brand { font-size: 6.5pt; font-weight: 700; }
+/* offline cues under the QR: icon + kk (bold) + ru */
+.tag-cues { display: flex; justify-content: center; gap: 1.6mm; list-style: none; margin: 0; padding: 0; }
+.tag-cues li { display: flex; align-items: center; gap: 0.7mm; color: #0b3f3f; }
+.tag-cues svg { width: 2.6mm; height: 2.6mm; flex-shrink: 0; color: #0e6e6e; }
+.tag-cues span { display: grid; line-height: 1.1; }
+.tag-cues b { font-size: 5.5pt; font-weight: 800; }
+.tag-cues i { font-size: 5pt; font-style: normal; color: #4a5a59; }
 .tag-band { width: 18cm; height: 2.5cm; border-radius: 1.25cm; display: flex; align-items: center; gap: 4mm; padding: 0 1cm 0 0.6cm; }
 .tag-band img { width: 2.1cm; height: 2.1cm; }
 .tag-band > div:nth-child(2) { flex: 1; }
 .tag-band .tag-kk { font-size: 9pt; }
 .tag-band .tag-ru { font-size: 8pt; }
 .tag-band .tag-brand { font-size: 10pt; }
+.tag-band .tag-cues { justify-content: flex-start; margin-top: 1mm; gap: 4mm; }
+.tag-band .tag-cues b { font-size: 7pt; }
+.tag-band .tag-cues i { font-size: 6.5pt; }
+/* backup code under the QR (typed on the landing when a QR does not scan) */
+.tag-code { font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace; font-weight: 800; font-size: 7pt; letter-spacing: 0.12em; color: #0b3f3f; }
+.tag-band .tag-code { font-size: 9pt; }

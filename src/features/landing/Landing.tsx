@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { motion, useReducedMotion } from 'framer-motion';
-import { ArrowRight, BellRing, HeartHandshake, PlayCircle, QrCode, ScanLine, ShieldCheck, Smartphone, UserRound } from 'lucide-react';
+import { ArrowRight, BellRing, HeartHandshake, MessageSquareQuote, PlayCircle, QrCode, ScanLine, ShieldCheck, Smartphone, UserRound } from 'lucide-react';
 import { useBackend } from '../../lib/backend';
 import { useSession } from '../../lib/backend/hooks';
 import { usePresenter } from '../../lib/demoSettings';
@@ -11,7 +11,8 @@ import { Logo } from '../../components/Logo';
 import { LangSwitch, ThemeToggle } from '../../components/TopBar';
 import { Button } from '../../components/Button';
 import { HeroCity, PatternBg } from '../../illustrations';
-import { evidenceLabel, landingStats, publicSource, publicValue } from '../../data/evidence';
+import { CodeEntry } from './CodeEntry';
+import { evidence, evidenceLabel, landingStats, publicSource, publicValue } from '../../data/evidence';
 
 export const GITHUB_URL = 'https://github.com/alukhanpromax1/tabyl';
 
@@ -87,6 +88,14 @@ export default function Landing() {
               >
                 {t('landing.sub')}
               </motion.p>
+              {evidence.survey.headline && (
+                <p className="mt-3 flex items-start gap-2 text-[14.5px] font-semibold leading-snug text-primary-ink" data-testid="survey-line">
+                  <MessageSquareQuote className="mt-0.5 size-4.5 shrink-0 text-primary" aria-hidden="true" />
+                  <Link to="/about" className="underline-offset-2 hover:underline">
+                    {i18n.language === 'ru' ? evidence.survey.headline.ru : evidence.survey.headline.kk}
+                  </Link>
+                </p>
+              )}
               <div className="mt-7 grid gap-3 sm:max-w-md">
                 <Button size="xl" onClick={demo} loading={busy} icon={<PlayCircle className="size-6" aria-hidden="true" />} data-testid="landing-demo">
                   {t('landing.ctaDemo')}
@@ -105,6 +114,7 @@ export default function Landing() {
                     </Link>
                   </div>
                 )}
+                <CodeEntry />
               </div>
             </div>
             <div className="order-1 md:order-2">

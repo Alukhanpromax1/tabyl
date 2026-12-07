@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Download, ExternalLink, Printer, RefreshCw, ShieldCheck } from 'lucide-react';
+import { Download, ExternalLink, MicOff, Phone, Printer, RefreshCw, ShieldCheck, VolumeX } from 'lucide-react';
 import { useBackend } from '../../lib/backend';
 import { useLive } from '../../lib/backend/hooks';
 import { useParent } from './ParentLayout';
@@ -15,11 +15,47 @@ import { finderUrl } from '../../lib/share';
 import { downloadBlob, qrDataUrl, tagPng } from '../../lib/qr';
 import { toast } from '../../components/Toast';
 
-type Design = 'label' | 'sticker' | 'band';
-const DESIGNS: Design[] = ['label', 'sticker', 'band'];
+type Design = 'label' | 'sticker' | 'band' | 'neutral';
+const DESIGNS: Design[] = ['label', 'sticker', 'band', 'neutral'];
+
+export type Cue = { kk: string; ru: string };
+const CUE_ICONS = [MicOff, VolumeX, Phone];
+
+/** Three lines that work without internet: «Сөйлемейді» · «Айқайламаңыз» · «102» (both languages). */
+function TagCues({ cues }: { cues: Cue[] }) {
+  return (
+    <ul className="tag-cues">
+      {cues.map((c, i) => {
+        const Icon = CUE_ICONS[i];
+        return (
+          <li key={c.kk}>
+            <Icon aria-hidden="true" />
+            <span>
+              <b>{c.kk}</b>
+              {c.ru !== c.kk && <i>{c.ru}</i>}
+            </span>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
 
 /** Printed tag faces. Real QR image + text; sizes are physical (cm) for print. */
-function TagFace({ design, qr, name, kk, ru }: { design: Design; qr: string; name: string; kk: string; ru: string }) {
+function TagFace({ design, qr, name, kk, ru, cues, scan, code }: { design: Design; qr: string; name: string; kk: string; ru: string; cues: Cue[]; scan: Cue; code: string }) {
+  if (design === 'neutral')
+    // the most discreet option: no name, no text about the child — only the QR, the pin and "scan"
+    return (
+      <div className="tag-face tag-neutral">
+        <img src={qr} alt="" />
+        <div className="tag-brand">
+          <LogoMark size={11} />
+          <span>
+            {scan.kk} / {scan.ru}
+          </span>
+        </div>
+      </div>
+    );
   if (design === 'sticker')
     return (
       <div className="tag-face tag-sticker">
@@ -28,7 +64,9 @@ function TagFace({ design, qr, name, kk, ru }: { design: Design; qr: string; nam
           <span>tabyl</span>
         </div>
         <img src={qr} alt="" />
+        {code && <p className="tag-code">{code}</p>}
         <p className="tag-name">{name}</p>
+        <TagCues cues={cues} />
       </div>
     );
   if (design === 'band')
@@ -38,7 +76,9 @@ function TagFace({ design, qr, name, kk, ru }: { design: Design; qr: string; nam
         <div>
           <p className="tag-kk">{kk}</p>
           <p className="tag-ru">{ru}</p>
+          <TagCues cues={cues} />
         </div>
+        {code && <p className="tag-code">{code}</p>}
         <div className="tag-brand">
           <LogoMark size={12} />
           <span>{name}</span>
@@ -47,16 +87,20 @@ function TagFace({ design, qr, name, kk, ru }: { design: Design; qr: string; nam
     );
   return (
     <div className="tag-face tag-label">
-      <img src={qr} alt="" />
-      <div className="tag-label-text">
-        <div className="tag-brand">
-          <LogoMark size={11} />
-          <span>tabyl</span>
+      <div className="tag-label-top">
+        <img src={qr} alt="" />
+        <div className="tag-label-text">
+          <div className="tag-brand">
+            <LogoMark size={11} />
+            <span>tabyl</span>
+          </div>
+          <p className="tag-name">{name}</p>
+          <p className="tag-kk">{kk}</p>
+          <p className="tag-ru">{ru}</p>
+          {code && <p className="tag-code">{code}</p>}
         </div>
-        <p className="tag-name">{name}</p>
-        <p className="tag-kk">{kk}</p>
-        <p className="tag-ru">{ru}</p>
       </div>
+      <TagCues cues={cues} />
     </div>
   );
 }
@@ -72,8 +116,12 @@ export default function TagPage() {
   const [design, setDesign] = useState<Design>(() => (localStorage.getItem('tabyl:tag-design') as Design) || 'label');
   const [rotateOpen, setRotateOpen] = useState(false);
   const [busy, setBusy] = useState(false);
-  const kk = i18n.getFixedT('kk')('tag.printText');
-  const ru = i18n.getFixedT('ru')('tag.printText');
+  const tkk = i18n.getFixedT('kk');
+  const tru = i18n.getFixedT('ru');
+  const kk = tkk('tag.printText');
+  const ru = tru('tag.printText');
+  const cues: Cue[] = ['cueSilent', 'cueQuiet', 'cue102'].map((k) => ({ kk: tkk(`tag.${k}`), ru: tru(`tag.${k}`) }));
+  const scan: Cue = { kk: tkk('tag.scanWord'), ru: tru('tag.scanWord') };
 
   useEffect(() => {
     if (!url) return;
@@ -88,7 +136,7 @@ export default function TagPage() {
 
   const download = async () => {
     if (!url) return;
-    downloadBlob(await tagPng(url, child.first_name, [kk, ru]), `tabyl-${child.first_name}.png`);
+    downloadBlob(await tagPng(url, child.first_name, [kk, ru], cues.map((c) => (c.kk === c.ru ? c.kk : `${c.kk} / ${c.ru}`))), `tabyl-${child.first_name}.png`);
   };
 
   const rotate = async () => {
@@ -133,6 +181,25 @@ export default function TagPage() {
             {child.first_name}
           </h2>
           <p className="mt-0.5 text-[14px] font-medium text-[#4a5a59]">{t('tag.printText')}</p>
+          {tag.data?.short_code && (
+            <p className="mt-2 text-[14px] font-semibold text-[#4a5a59]">
+              {t('tag.codeLabel')}:{' '}
+              <span className="font-mono text-[17px] font-extrabold tracking-[0.18em] text-[#0B3F3F]" data-testid="tag-code">
+                {tag.data.short_code}
+              </span>
+            </p>
+          )}
+          <ul className="mt-3 flex flex-wrap justify-center gap-1.5" aria-label={t('tag.cuesLabel')} data-testid="tag-cues">
+            {['cueSilent', 'cueQuiet', 'cue102'].map((k, i) => {
+              const Icon = CUE_ICONS[i];
+              return (
+                <li key={k} className="inline-flex items-center gap-1.5 rounded-full bg-[#E3F1F0] px-3 py-1.5 text-[13.5px] font-bold text-[#0B3F3F]">
+                  <Icon className="size-4" aria-hidden="true" />
+                  {t(`tag.${k}`)}
+                </li>
+              );
+            })}
+          </ul>
         </section>
 
         {/* exactly three actions */}
@@ -166,7 +233,7 @@ export default function TagPage() {
           <h2 id="h-design" className="mb-3 text-[19px]">
             {t('tag.designTitle')}
           </h2>
-          <div role="radiogroup" aria-labelledby="h-design" className="grid grid-cols-3 gap-2.5">
+          <div role="radiogroup" aria-labelledby="h-design" className="grid grid-cols-2 gap-2.5 min-[420px]:grid-cols-4">
             {DESIGNS.map((d) => (
               <button
                 key={d}
@@ -191,6 +258,12 @@ export default function TagPage() {
                   {qr && d === 'sticker' && (
                     <span className="grid size-14 place-items-center rounded-full border border-line bg-white shadow-soft">
                       <img src={qr} alt="" className="size-8" />
+                    </span>
+                  )}
+                  {qr && d === 'neutral' && (
+                    <span className="grid h-14 w-12 place-items-center gap-0.5 rounded-[6px] border border-line bg-white p-1 shadow-soft">
+                      <img src={qr} alt="" className="size-8" />
+                      <LogoMark size={8} />
                     </span>
                   )}
                   {qr && d === 'band' && (
@@ -235,7 +308,7 @@ export default function TagPage() {
         <div className={`print-sheet print-only print-${design}`} aria-hidden="true">
           {Array.from({ length: 8 }, (_, i) => (
             <div key={i} className="print-cell">
-              <TagFace design={design} qr={qr} name={child.first_name} kk={kk} ru={ru} />
+              <TagFace design={design} qr={qr} name={child.first_name} kk={kk} ru={ru} cues={cues} scan={scan} code={tag.data?.short_code ?? ''} />
             </div>
           ))}
         </div>

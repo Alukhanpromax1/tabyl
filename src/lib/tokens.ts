@@ -16,6 +16,19 @@ export function randomToken(length = 22): string {
   return out.join('');
 }
 
+/** 6-symbol backup code printed under the QR: no 0/O/1/I, so it can be read aloud or typed. */
+export const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // 32 symbols: 256 % 32 = 0, no bias
+export function randomCode(length = 6): string {
+  const buf = new Uint8Array(length);
+  crypto.getRandomValues(buf);
+  return [...buf].map((b) => CODE_ALPHABET[b % CODE_ALPHABET.length]).join('');
+}
+/** "q7k-2xa" → "Q7K2XA"; null when it cannot be a code */
+export function normalizeCode(input: string): string | null {
+  const s = input.toUpperCase().replace(/[\s-]/g, '');
+  return /^[A-HJ-NP-Z2-9]{6}$/.test(s) ? s : null;
+}
+
 export const isPublicToken = (s: string) => /^[0-9A-Za-z]{22}$/.test(s);
 
 export function uuid(): string {

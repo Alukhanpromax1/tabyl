@@ -63,6 +63,8 @@ export interface Backend {
 
   // ── public: finder (by tag token) ────────────────────
   getPublicTag(token: string): Promise<PublicTag | null>;
+  /** backup code → public token of an active tag (nothing else) */
+  findTagByCode(code: string): Promise<string | null>;
   logScan(token: string, fix: GeoFix | null): Promise<void>;
   finderNotify(token: string, fix: GeoFix | null, placeText: string): Promise<FinderThread>;
   getFinderThread(token: string, incidentId: string): Promise<FinderThread | null>;

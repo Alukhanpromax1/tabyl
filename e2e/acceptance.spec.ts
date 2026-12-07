@@ -261,3 +261,14 @@ test('9 · setup wizard never has surname / address / diagnosis fields', async (
   const child = db.children.find((c: { first_name: string }) => c.first_name === 'Әлихан');
   expect(Object.keys(child).join(' ')).not.toMatch(/surname|last_name|address|school|phone|diagnos/i);
 });
+
+test('10 · backup code from the tag opens the finder page; a wrong code says so', async ({ page }) => {
+  await page.goto('#/');
+  await page.getByTestId('code-input').fill('abc-123');
+  await page.getByTestId('code-go').click();
+  await expect(page.getByRole('alert')).toBeVisible();
+  await page.getByTestId('code-input').fill('q7k-2xa');
+  await page.getByTestId('code-go').click();
+  await page.waitForURL(new RegExp(`#/t/${DEMO_TOKEN}$`));
+  await expect(page.getByTestId('finder-hello')).toContainText('Айсұлтан');
+});

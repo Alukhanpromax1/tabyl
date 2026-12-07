@@ -11,6 +11,8 @@ export const DEMO_HELPER_NAMES = ['Ерлан (көрші)', 'Мадина (во
 
 /** Fixed demo tag token so a printed QR keeps working after "Reset demo". Random, not derived from the name. */
 export const DEMO_TOKEN = 'Tb7kQ2xV9pLw4rTz8bNc3a';
+/** backup code printed under the demo QR */
+export const DEMO_CODE = 'Q7K2XA';
 
 export const DEMO_IDS = {
   parent: '00000000-0000-4000-8000-00000000a1a1',

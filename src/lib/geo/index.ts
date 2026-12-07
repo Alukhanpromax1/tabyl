@@ -1,7 +1,6 @@
 /**
  * Search geometry (pure, unit-tested).
- * Rings come from lost-person research: 25% / 50% / 75% of found children within 0.4 / 0.9 / 2.3 km
- * (values live in evidence.ts → `rings`).
+ * Rings come from lost-person research on people with ASD (Koester 2020): see evidence.ts → `rings` / `mapRings`.
  */
 export interface LatLng {
   lat: number;

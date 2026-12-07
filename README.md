@@ -3,8 +3,8 @@
 **Сөйлемейтін бала адасқанда — алғашқы 60 минутқа арналған QR-жүйе.**
 *A QR-based system for the first 60 minutes after a non-speaking child gets lost.* Qoldau Hackathon, Shymkent.
 
-**Live demo:** https://alukhanpromax1.github.io/tabyl/
-- Enable it under GitHub *Settings → Pages → Source: GitHub Actions*.
+**Live demo:** https://tabyl-ten.vercel.app (Live mode: Supabase) · mirror: https://alukhanpromax1.github.io/tabyl/
+- Demo tag: `/#/t/Tb7kQ2xV9pLw4rTz8bNc3a`, backup code `Q7K2XA`.
 - Click **«Демо режимін ашу»** on the landing page, then press **D** to open the presenter panel.
 
 <p>
@@ -87,16 +87,21 @@ npm test
 npm run test:e2e
 ```
 - `npm test` runs 50 unit tests.
-- `npm run test:e2e` runs the 9 Playwright acceptance tests.
+- `npm run test:e2e` runs the Playwright acceptance tests (Local mode).
 
 **Build:**
 ```
 npm run build
 ```
 
-**Screenshots:**
+**Screenshots** (builds its own Local-mode copy):
 ```
-npm run build && npm run screens
+npm run screens
+```
+
+**Live check** (two browsers against the real Supabase project):
+```
+npm run live:check
 ```
 
 **Backends.** Local mode (localStorage + BroadcastChannel) is the default. Supabase mode turns on when `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` are set; see [SUPABASE_SETUP.md](SUPABASE_SETUP.md).
@@ -139,4 +144,5 @@ Qoldau Hackathon team, Shymkent. *(Add names here.)*
 - [CLAUDE.md](CLAUDE.md): project rules.
 - [CREDITS.md](CREDITS.md): licences.
 - [docs/pitch-script.md](docs/pitch-script.md): pitch script.
+- [docs/evidence-summary.md](docs/evidence-summary.md): research numbers and survey results (`npm run evidence:md`).
 - [docs/screens/](docs/screens/): screenshots.

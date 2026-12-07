@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Check, ExternalLink, Minus, Rocket, Sprout } from 'lucide-react';
 import { TopBar } from '../../components/TopBar';
 import { Page } from '../../components/Page';
-import { evidence, evidenceLabel, publicSource, publicValue, surveyVisible } from '../../data/evidence';
+import { evidence, evidenceLabel, publicSource, publicValue, shareText, surveyVisible } from '../../data/evidence';
 import { useDemo } from '../../lib/demoSettings';
 
 const COLS = ['noInstall', 'guidance', 'privacy', 'searchPlan'] as const;
@@ -60,42 +60,60 @@ export default function AboutPage() {
 
         {/* survey — hidden automatically while pending */}
         {surveyVisible() && (
-          <section aria-labelledby="h-survey" className="rounded-[22px] border border-line/70 bg-surface p-4 shadow-soft sm:p-5">
+          <section aria-labelledby="h-survey" className="rounded-[22px] border border-line/70 bg-surface p-4 shadow-soft sm:p-5" data-testid="survey">
             <h2 id="h-survey" className="text-[22px]">
               {t('about.surveyTitle')}
             </h2>
-            {s.respondents != null && <p className="mt-1 text-[15px] text-muted">{t('about.respondents', { n: s.respondents })}</p>}
+            {s.respondents != null && s.target != null && (
+              <p className="mt-1 text-[15px] leading-snug text-muted">{t('about.respondentsTarget', { n: s.respondents, target: s.target })}</p>
+            )}
+            {s.breakdown.length > 0 && (
+              <ul className="mt-3 flex flex-wrap gap-1.5" aria-label={t('about.breakdown')}>
+                {s.breakdown.map((b) => (
+                  <li
+                    key={b.group_kk}
+                    className={`rounded-full px-3 py-1 text-[13px] font-semibold ${b.target ? 'bg-primary-soft text-primary-ink' : 'border border-line text-muted'}`}
+                  >
+                    {lang === 'ru' ? b.group_ru : b.group_kk} · <span className="tabular-nums">{b.count}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
             {s.keyFindings.length > 0 && (
               <ul className="mt-4 grid gap-3 sm:grid-cols-2">
                 {s.keyFindings.map((f) => (
-                  <li key={f.value + f.label_kk} className="rounded-[16px] bg-primary-soft p-3.5">
-                    <p className="text-[26px] font-extrabold text-primary-ink">{f.value}</p>
-                    <p className="mt-1 text-[15px] text-text">{evidenceLabel(f, lang)}</p>
+                  <li key={f.label_kk} className="rounded-[16px] bg-primary-soft p-3.5">
+                    <p className="text-[26px] font-extrabold tabular-nums leading-none text-primary-ink">{shareText(f.share, lang)}</p>
+                    <p className="mt-1.5 text-[15px] leading-snug text-text">{evidenceLabel(f, lang)}</p>
                   </li>
                 ))}
               </ul>
             )}
             {s.featureRanking.length > 0 && (
-              <ul className="mt-4 space-y-2">
-                {s.featureRanking.map((f) => (
-                  <li key={f.feature}>
-                    <div className="flex justify-between text-[14.5px] font-semibold text-text">
-                      <span>{t(`about.feature_${f.feature}`)}</span>
-                      <span className="tabular-nums">{f.percent}%</span>
-                    </div>
-                    <div className="mt-1 h-2 overflow-hidden rounded-full bg-primary-soft">
-                      <div className="h-full rounded-full bg-primary" style={{ width: `${f.percent}%` }} />
-                    </div>
-                  </li>
-                ))}
-              </ul>
+              <figure className="mt-5">
+                <figcaption className="text-[15px] font-bold text-text">{t('about.q4Title', { n: s.featureRanking[0].share.of })}</figcaption>
+                <ul className="mt-2.5 space-y-2.5">
+                  {s.featureRanking.map((f) => (
+                    <li key={f.feature}>
+                      <div className="flex items-baseline justify-between gap-3 text-[14.5px] text-text">
+                        <span className="min-w-0 font-semibold">{evidenceLabel(f, lang)}</span>
+                        <span className="shrink-0 tabular-nums text-muted">{shareText(f.share, lang)}</span>
+                      </div>
+                      <div className="mt-1 h-2.5 overflow-hidden rounded-full bg-primary-soft" aria-hidden="true">
+                        <div className="h-full rounded-full bg-primary" style={{ width: `${f.percent}%` }} />
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </figure>
             )}
             {s.quotes.length > 0 && (
-              <div className="mt-4 space-y-2">
+              <div className="mt-5 space-y-3">
                 {s.quotes.slice(0, 3).map((q) => (
-                  <blockquote key={q} className="border-l-4 border-primary/40 pl-3 text-[15.5px] italic text-text">
-                    «{q}»
-                  </blockquote>
+                  <figure key={q.text} className="border-l-4 border-primary/40 pl-3">
+                    <blockquote className="text-[15.5px] italic leading-snug text-text">«{q.text}»</blockquote>
+                    <figcaption className="mt-1 text-[13px] font-semibold text-muted">— {lang === 'ru' ? q.role_ru : q.role_kk}</figcaption>
+                  </figure>
                 ))}
               </div>
             )}

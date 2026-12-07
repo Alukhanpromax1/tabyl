@@ -1,9 +1,10 @@
 import { useTranslation } from 'react-i18next';
-import { Ban, Camera, Database, Eye, FileClock, Landmark, MessageCircle, Phone, ShieldCheck, Trash2, Wind } from 'lucide-react';
+import { Ban, Camera, Database, Eye, FileClock, Landmark, MessageCircle, MessagesSquare, Phone, ShieldCheck, Trash2, Wind } from 'lucide-react';
 import { TopBar } from '../../components/TopBar';
 import { Page } from '../../components/Page';
 import { FinderWelcome, OnboardShield } from '../../illustrations';
 import { DEMO_CHILD } from '../../data/demo';
+import { evidence, shareText } from '../../data/evidence';
 
 function Block({ icon: Icon, title, children, tone = 'primary' }: { icon: typeof Eye; title: string; children: React.ReactNode; tone?: 'primary' | 'alarm' }) {
   return (
@@ -43,7 +44,9 @@ function FinderPreview() {
 }
 
 export default function PrivacyPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const ru = i18n.language === 'ru';
+  const concerns = evidence.survey.status === 'ready' ? evidence.survey.concerns : [];
   const store = [
     { k: 'store1', icon: Database },
     { k: 'store2', icon: Wind },
@@ -60,6 +63,23 @@ export default function PrivacyPage() {
           <p className="mt-2 max-w-md text-pretty text-[17px] leading-relaxed text-text">{t('privacy.intro')}</p>
           <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-warm/20 px-3 py-1 text-[13px] font-bold text-primary-ink">{t('privacy.disclaimer')}</p>
         </div>
+
+        {concerns.length > 0 && (
+          <Block icon={MessagesSquare} title={t('privacy.askedTitle')}>
+            <p className="mb-3 text-[15px] leading-snug text-muted">{t('privacy.askedText')}</p>
+            <dl className="space-y-3" data-testid="privacy-asked">
+              {concerns.map((c) => (
+                <div key={c.q_kk} className="rounded-[16px] bg-bg p-3.5">
+                  <dt className="flex items-baseline justify-between gap-3 text-[16px] font-bold text-text">
+                    <span>{ru ? c.q_ru : c.q_kk}</span>
+                    <span className="shrink-0 text-[13px] font-semibold tabular-nums text-muted">{shareText(c.share, i18n.language)}</span>
+                  </dt>
+                  <dd className="mt-1 text-[15px] leading-snug text-text">{ru ? c.a_ru : c.a_kk}</dd>
+                </div>
+              ))}
+            </dl>
+          </Block>
+        )}
 
         <Block icon={Database} title={t('privacy.storeTitle')}>
           <ul className="space-y-2">

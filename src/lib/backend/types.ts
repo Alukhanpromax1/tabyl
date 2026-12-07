@@ -49,6 +49,8 @@ export interface Tag {
   id: string;
   child_id: string;
   public_token: string;
+  /** 6-symbol backup code (typed on the landing when a QR does not scan) */
+  short_code: string;
   active: boolean;
   created_at: string;
   revoked_at: string | null;
