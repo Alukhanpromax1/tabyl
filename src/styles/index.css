@@ -1,0 +1,302 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ───────────── Tabyl design tokens (section 4) ───────────── */
+:root {
+  --primary: #0e6e6e;
+  --primary-ink: #0b3f3f;
+  --primary-soft: #e3f1f0;
+  --bg: #f7faf9;
+  --surface: #ffffff;
+  --text: #14201f;
+  --muted: #5d6e6c;
+  --line: #dce6e4;
+  --alarm: #dc3c3d;
+  --safe: #1f9d55;
+  --warm: #f2b544;
+  --water: #2d8cd6;
+  /* text drawn on top of filled primary / alarm / safe surfaces */
+  --on-primary: #ffffff;
+  --on-alarm: #ffffff;
+  --on-safe: #ffffff;
+  --shadow: 0 8px 24px rgba(14, 110, 110, 0.08);
+  --shadow-lg: 0 16px 40px rgba(14, 110, 110, 0.14);
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-top: env(safe-area-inset-top, 0px);
+  color-scheme: light;
+}
+
+.dark {
+  --primary: #3fb5b0;
+  --primary-ink: #e6f4f3;
+  --primary-soft: #123737;
+  --bg: #0d1717;
+  --surface: #152222;
+  --text: #e8efee;
+  --muted: #9bb0ad;
+  --line: #24393a;
+  --alarm: #ff6b6b;
+  --safe: #4ade80;
+  --warm: #f5c76a;
+  --water: #5ab0f0;
+  --on-primary: #0d1717;
+  --on-alarm: #0d1717;
+  --on-safe: #0d1717;
+  --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.45);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-primary: var(--primary);
+  --color-primary-ink: var(--primary-ink);
+  --color-primary-soft: var(--primary-soft);
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-alarm: var(--alarm);
+  --color-safe: var(--safe);
+  --color-warm: var(--warm);
+  --color-water: var(--water);
+  --color-on-primary: var(--on-primary);
+  --color-on-alarm: var(--on-alarm);
+  --color-on-safe: var(--on-safe);
+  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --radius-card: 20px;
+  --radius-btn: 16px;
+  --shadow-soft: var(--shadow);
+  --shadow-lift: var(--shadow-lg);
+  --ease-tabyl: var(--ease);
+}
+
+html {
+  font-size: 17px;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-weight: 400;
+  line-height: 1.5;
+  min-height: 100dvh;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+h1,
+h2,
+h3 {
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--primary-ink);
+  line-height: 1.2;
+  margin: 0;
+}
+p {
+  margin: 0;
+}
+button {
+  font: inherit;
+  cursor: pointer;
+}
+:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 3px;
+  border-radius: 8px;
+}
+::selection {
+  background: var(--primary-soft);
+}
+
+/* Finder page: larger base size (19px body) */
+.finder-scope {
+  font-size: 19px;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Soft idle animations used by illustrations */
+@keyframes tabyl-pulse {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.55;
+  }
+  100% {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+}
+@keyframes tabyl-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+@keyframes tabyl-breathe {
+  0%,
+  100% {
+    transform: scale(0.92);
+    opacity: 0.55;
+  }
+  50% {
+    transform: scale(1.06);
+    opacity: 0.9;
+  }
+}
+@keyframes tabyl-twinkle {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes tabyl-fall {
+  0% {
+    transform: translateY(-12px) rotate(0deg);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(70px) rotate(160deg);
+    opacity: 0;
+  }
+}
+@keyframes tabyl-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes tabyl-ding {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+  40% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes skeleton {
+  0% {
+    background-position: -200px 0;
+  }
+  100% {
+    background-position: calc(200px + 100%) 0;
+  }
+}
+.anim-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: tabyl-pulse 3.6s var(--ease) infinite;
+}
+.anim-float {
+  animation: tabyl-float 4s ease-in-out infinite;
+}
+.anim-breathe {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: tabyl-breathe 6s ease-in-out infinite;
+}
+.anim-twinkle {
+  animation: tabyl-twinkle 3s ease-in-out infinite;
+}
+.anim-fall {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: tabyl-fall 2.6s var(--ease) infinite;
+}
+.anim-spin {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: tabyl-spin 6s linear infinite;
+}
+.anim-ding {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: tabyl-ding 2.4s var(--ease) infinite;
+}
+.skeleton {
+  background: linear-gradient(90deg, var(--primary-soft) 0, var(--surface) 50%, var(--primary-soft) 100%);
+  background-size: 200px 100%;
+  animation: skeleton 1.3s ease-in-out infinite;
+  border-radius: 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Leaflet tweaks so the map follows the design system */
+.leaflet-container {
+  font-family: var(--font-sans);
+  background: var(--primary-soft);
+  border-radius: 20px;
+}
+.leaflet-control-attribution {
+  font-size: 11px;
+}
+.dark .leaflet-tile-pane {
+  filter: brightness(0.75) contrast(1.1) saturate(0.6);
+}
+.dark .leaflet-control-attribution,
+.dark .leaflet-bar a {
+  background: var(--surface);
+  color: var(--text);
+}
+.dark .leaflet-control-attribution a {
+  color: var(--primary);
+}
+
+/* ───────────── Print: A4 sheet with 8 tags + cut marks ───────────── */
+.print-only {
+  display: none;
+}
+@media print {
+  @page {
+    size: A4;
+    margin: 10mm;
+  }
+  html,
+  body {
+    background: #fff !important;
+    color: #14201f !important;
+  }
+  body * {
+    visibility: hidden;
+  }
+  .print-sheet,
+  .print-sheet * {
+    visibility: visible;
+  }
+  .print-sheet {
+    display: grid !important;
+    position: absolute;
+    inset: 0;
+  }
+  .no-print {
+    display: none !important;
+  }
+}
