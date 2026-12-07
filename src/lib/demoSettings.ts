@@ -45,6 +45,29 @@ if (typeof window !== 'undefined') {
   });
 }
 
+/**
+ * Presenter controls are hidden by default (they covered text on real phones).
+ * Shown after ?demo=1, the landing's «Демо режимін ашу», or the D key — remembered per tab (sessionStorage).
+ */
+const PRESENTER_KEY = 'tabyl:presenter';
+export const usePresenter = create<{ on: boolean; enable: () => void }>((set) => ({
+  on: typeof window !== 'undefined' && sessionStorage.getItem(PRESENTER_KEY) === '1',
+  enable: () => {
+    try {
+      sessionStorage.setItem(PRESENTER_KEY, '1');
+    } catch {
+      /* ignore */
+    }
+    set({ on: true });
+  },
+}));
+
+/** ?demo=1 either before the hash (…/?demo=1#/t/…) or inside it (#/t/…?demo=1) */
+export function hasDemoParam(routerSearch = ''): boolean {
+  if (typeof window === 'undefined') return false;
+  return new URLSearchParams(window.location.search).get('demo') === '1' || new URLSearchParams(routerSearch).get('demo') === '1';
+}
+
 let lastReal: LatLng | null = null;
 /** Parent position for "Сізден 350 м": simulated in the demo, otherwise real GPS if already permitted. */
 export async function parentPosition(): Promise<LatLng | null> {

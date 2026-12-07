@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { AnimatePresence, motion, useDragControls, useReducedMotion } from 'framer-motion';
 import { Check, Database, ExternalLink, GripHorizontal, Loader2, Presentation, QrCode, RotateCcw, Timer, X } from 'lucide-react';
 import { useBackend } from '../../lib/backend';
-import { useDemo } from '../../lib/demoSettings';
+import { hasDemoParam, useDemo, usePresenter } from '../../lib/demoSettings';
 import { appUrl, finderUrl } from '../../lib/share';
 import { qrDataUrl } from '../../lib/qr';
 import { DEMO_CHILD, DEMO_EMAIL, DEMO_PASSWORD, DEMO_TOKEN } from '../../data/demo';
@@ -71,7 +71,15 @@ export function DemoPanel() {
   });
 
   const publicPage = /^\/(t|h)\//.test(loc.pathname);
-  const allowed = !publicPage || new URLSearchParams(loc.search).get('demo') === '1';
+  const demoParam = hasDemoParam(loc.search);
+  const presenter = usePresenter((s) => s.on);
+  const enablePresenter = usePresenter((s) => s.enable);
+  useEffect(() => {
+    if (demoParam) enablePresenter();
+  }, [demoParam, enablePresenter]);
+  // never on the public finder/helper pages without ?demo=1 — a stranger's phone must stay clean
+  const allowed = publicPage ? demoParam : true;
+  const visible = allowed && (presenter || demoParam);
   // on the public finder/helper pages the panel never opens by itself (the setting is shared across tabs)
   const [localOpen, setLocalOpen] = useState(false);
   const open = publicPage ? localOpen : panelOpen;
@@ -83,6 +91,12 @@ export function DemoPanel() {
       if (el && (el.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName))) return;
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       if (!allowed || !['d', 'D', 'в', 'В'].includes(e.key)) return;
+      if (!usePresenter.getState().on) {
+        usePresenter.getState().enable();
+        if (publicPage) setLocalOpen(true);
+        else set({ panelOpen: true });
+        return;
+      }
       if (publicPage) setLocalOpen((v) => !v);
       else set({ panelOpen: !useDemo.getState().panelOpen });
     };
@@ -90,7 +104,7 @@ export function DemoPanel() {
     return () => window.removeEventListener('keydown', onKey);
   }, [allowed, set, publicPage]);
 
-  if (!allowed) return null;
+  if (!visible) return null;
 
   const lang = i18n.language === 'ru' ? 'ru' : 'kk';
   const ctx: ScenarioCtx = {
@@ -154,7 +168,7 @@ export function DemoPanel() {
           onClick={() => setOpen(true)}
           aria-label={t('demo.open')}
           title={`${t('demo.open')} (D)`}
-          className="fixed bottom-[calc(env(safe-area-inset-bottom)+84px)] left-3 z-[995] grid size-11 place-items-center rounded-full border border-line bg-surface/90 text-primary-ink shadow-lift backdrop-blur-md transition hover:scale-105"
+          className="fixed bottom-[calc(env(safe-area-inset-bottom)+88px)] right-3 z-[995] grid size-11 place-items-center rounded-full border border-line bg-surface/70 text-primary-ink opacity-60 shadow-soft backdrop-blur-md transition hover:opacity-100 focus-visible:opacity-100"
           data-testid="demo-toggle"
         >
           <Presentation className="size-5" aria-hidden="true" />
@@ -175,7 +189,7 @@ export function DemoPanel() {
               const next = { x: pos.x + info.offset.x, y: pos.y + info.offset.y };
               localStorage.setItem(POS_KEY, JSON.stringify(next));
             }}
-            className="fixed bottom-3 left-3 z-[1000] flex max-h-[min(78vh,720px)] w-[min(360px,calc(100vw-24px))] flex-col overflow-hidden rounded-[22px] border border-line bg-surface/97 text-text shadow-[0_24px_60px_rgba(11,63,63,.28)] backdrop-blur-xl"
+            className="fixed bottom-3 right-3 z-[1000] flex max-h-[min(78vh,720px)] w-[min(360px,calc(100vw-24px))] flex-col overflow-hidden rounded-[22px] border border-line bg-surface/97 text-text shadow-[0_24px_60px_rgba(11,63,63,.28)] backdrop-blur-xl"
             aria-label={t('demo.title')}
             data-testid="demo-panel"
           >

@@ -24,10 +24,10 @@ export const DEMO_CHILD: ChildInput = {
   speaks: 'no',
   responds_to_name: 'no',
   fears: ['fear_loud', 'fear_touch', 'fear_crowds'],
-  calms: ['calm_mother_voice', 'calm_quiet', 'calm_toy_car'],
+  calms: ['calm_parent_voice', 'calm_quiet', 'calm_toy_car'],
   attractions: ['attr_water', 'attr_cars', 'attr_elevators'],
-  notes_for_finder:
-    'Ол сөйлемейді, бірақ бәрін түсінеді. Қолынан ұстамаңыз, жанында тұрыңыз.\nОн не говорит, но всё понимает. Не хватайте за руку, просто будьте рядом.',
+  notes_for_finder_kk: 'Ол сөйлемейді, бірақ бәрін түсінеді. Қолынан ұстамаңыз, жанында тұрыңыз.',
+  notes_for_finder_ru: 'Он не говорит, но всё понимает. Не хватайте за руку, просто будьте рядом.',
 };
 
 /** Placeholder voice clips: generated soft tones (scripts/sounds.ts) + visible transcript. */

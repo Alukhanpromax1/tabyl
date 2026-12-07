@@ -36,9 +36,21 @@ create table if not exists public.children (
   fears             text[] not null default '{}',
   calms             text[] not null default '{}',
   attractions       text[] not null default '{}',
-  notes_for_finder  text not null default '' check (char_length(notes_for_finder) <= 280),
+  notes_for_finder_kk text not null default '' check (char_length(notes_for_finder_kk) <= 280),
+  notes_for_finder_ru text not null default '' check (char_length(notes_for_finder_ru) <= 280),
   created_at        timestamptz not null default now()
 );
+
+-- migration: one bilingual note → one note per language (older projects keep their text as the Kazakh note)
+alter table public.children add column if not exists notes_for_finder_kk text not null default '' check (char_length(notes_for_finder_kk) <= 280);
+alter table public.children add column if not exists notes_for_finder_ru text not null default '' check (char_length(notes_for_finder_ru) <= 280);
+do $mig$
+begin
+  if exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'children' and column_name = 'notes_for_finder') then
+    update public.children set notes_for_finder_kk = left(notes_for_finder, 280) where notes_for_finder_kk = '';
+    alter table public.children drop column notes_for_finder;
+  end if;
+end $mig$;
 
 create table if not exists public.voice_clips (
   id            uuid primary key default gen_random_uuid(),
@@ -359,14 +371,15 @@ declare
   fname text := left(split_part(btrim(coalesce(p ->> 'first_name', '')), ' ', 1), 40);
 begin
   if fname = '' then raise exception 'invalid_state'; end if;
-  insert into public.children as ch (parent_id, first_name, age, speaks, responds_to_name, fears, calms, attractions, notes_for_finder)
+  insert into public.children as ch (parent_id, first_name, age, speaks, responds_to_name, fears, calms, attractions, notes_for_finder_kk, notes_for_finder_ru)
   values (uid, fname, greatest(2, least(17, round(coalesce((p ->> 'age')::numeric, 7))::int)),
           p ->> 'speaks', p ->> 'responds_to_name', arr_fears, arr_calms, arr_attr,
-          left(coalesce(p ->> 'notes_for_finder', ''), 280))
+          left(coalesce(p ->> 'notes_for_finder_kk', ''), 280), left(coalesce(p ->> 'notes_for_finder_ru', ''), 280))
   on conflict (parent_id) do update set
     first_name = excluded.first_name, age = excluded.age, speaks = excluded.speaks,
     responds_to_name = excluded.responds_to_name, fears = excluded.fears, calms = excluded.calms,
-    attractions = excluded.attractions, notes_for_finder = excluded.notes_for_finder
+    attractions = excluded.attractions, notes_for_finder_kk = excluded.notes_for_finder_kk,
+    notes_for_finder_ru = excluded.notes_for_finder_ru
   returning * into c;
   if not exists (select 1 from public.tags where child_id = c.id and active) then
     insert into public.tags (child_id, public_token) values (c.id, public.tabyl_token());
@@ -571,14 +584,15 @@ begin
   select * into c from public.children where id = t.child_id;
   if not t.active or c.id is null then
     return jsonb_build_object('active', false, 'first_name', '', 'age', 0, 'speaks', 'no', 'responds_to_name', 'no',
-      'fears', '[]'::jsonb, 'calms', '[]'::jsonb, 'attractions', '[]'::jsonb, 'notes_for_finder', '',
+      'fears', '[]'::jsonb, 'calms', '[]'::jsonb, 'attractions', '[]'::jsonb, 'notes_for_finder_kk', '', 'notes_for_finder_ru', '',
       'voice_clips', '[]'::jsonb, 'incident_active', false);
   end if;
   -- exactly the fields the finder page may show: no surname, address, school, phone or diagnosis exist at all
   return jsonb_build_object(
     'active', true, 'first_name', c.first_name, 'age', c.age, 'speaks', c.speaks,
     'responds_to_name', c.responds_to_name, 'fears', to_jsonb(c.fears), 'calms', to_jsonb(c.calms),
-    'attractions', to_jsonb(c.attractions), 'notes_for_finder', c.notes_for_finder,
+    'attractions', to_jsonb(c.attractions),
+    'notes_for_finder_kk', c.notes_for_finder_kk, 'notes_for_finder_ru', c.notes_for_finder_ru,
     'voice_clips', coalesce((select jsonb_agg(public.tabyl_clip_json(v) order by v.created_at) from public.voice_clips v where v.child_id = c.id), '[]'::jsonb),
     'incident_active', exists (select 1 from public.incidents i where i.child_id = c.id and i.status in ('finder_contact', 'lost')));
 end $$;
@@ -790,12 +804,13 @@ begin
   insert into public.profiles (id, display_name) values (demo_parent, 'Айгерім')
   on conflict (id) do update set display_name = 'Айгерім';
   delete from public.children where parent_id = demo_parent;
-  insert into public.children (id, parent_id, first_name, age, speaks, responds_to_name, fears, calms, attractions, notes_for_finder, created_at)
+  insert into public.children (id, parent_id, first_name, age, speaks, responds_to_name, fears, calms, attractions, notes_for_finder_kk, notes_for_finder_ru, created_at)
   values (demo_child, demo_parent, 'Айсұлтан', 7, 'no', 'no',
     array['fear_loud', 'fear_touch', 'fear_crowds'],
-    array['calm_mother_voice', 'calm_quiet', 'calm_toy_car'],
+    array['calm_parent_voice', 'calm_quiet', 'calm_toy_car'],
     array['attr_water', 'attr_cars', 'attr_elevators'],
-    E'Ол сөйлемейді, бірақ бәрін түсінеді. Қолынан ұстамаңыз, жанында тұрыңыз.\nОн не говорит, но всё понимает. Не хватайте за руку, просто будьте рядом.',
+    'Ол сөйлемейді, бірақ бәрін түсінеді. Қолынан ұстамаңыз, жанында тұрыңыз.',
+    'Он не говорит, но всё понимает. Не хватайте за руку, просто будьте рядом.',
     '2026-12-01T09:00:00Z');
   insert into public.tags (id, child_id, public_token, created_at) values (demo_tag, demo_child, demo_token, '2026-12-01T09:00:00Z');
   insert into public.voice_clips (id, child_id, label, storage_path, duration_s, placeholder, created_at) values

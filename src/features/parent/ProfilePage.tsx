@@ -16,6 +16,7 @@ import { asT, chipLabel } from '../../lib/police';
 import { setLang } from '../../lib/i18n';
 import { useTheme } from '../../lib/theme';
 import { toast } from '../../components/Toast';
+import { noteFor } from '../../lib/notes';
 
 function Section({ title, children, action }: { title: string; children: React.ReactNode; action?: React.ReactNode }) {
   return (
@@ -148,9 +149,9 @@ export default function ProfilePage() {
             <Row label={t('profile.attractions')}>
               <Tags items={child.attractions} />
             </Row>
-            {child.notes_for_finder && (
+            {noteFor(child, i18n.language) && (
               <Row label={t('profile.notes')}>
-                <p className="whitespace-pre-line text-[15px] leading-snug text-text">{child.notes_for_finder}</p>
+                <p className="whitespace-pre-line text-[15px] leading-snug text-text">{noteFor(child, i18n.language)}</p>
               </Row>
             )}
           </dl>

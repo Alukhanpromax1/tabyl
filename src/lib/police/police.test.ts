@@ -57,7 +57,7 @@ describe('finder 102 script', () => {
   });
   it('uses coordinates when there is no text (ru)', () => {
     const s = finderScript(tru, { first_name: 'Айсұлтан', age: 7, speaks: 'no', place_text: '', lat: 42.31, lng: 69.59 });
-    expect(s).toContain('координаты 42.31000, 69.59000');
+    expect(s).toContain('координаты 42.3100, 69.5900');
     expect(s).toContain('неговорящий ребёнок, на вид около 7 лет');
   });
 });

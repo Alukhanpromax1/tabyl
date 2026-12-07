@@ -103,6 +103,18 @@ async function blobToDataUrl(blob: Blob): Promise<string> {
   });
 }
 
+/** Older saves had one bilingual `notes_for_finder`: keep it as the Kazakh note. */
+function migrate(db: Db): Db {
+  for (const c of db.children as (Child & { notes_for_finder?: string })[]) {
+    if (c.notes_for_finder !== undefined) {
+      c.notes_for_finder_kk ??= c.notes_for_finder;
+      c.notes_for_finder_ru ??= '';
+      delete c.notes_for_finder;
+    }
+  }
+  return db;
+}
+
 /** Seed: Айгерім (parent) + Айсұлтан (child) + fixed demo tag + 2 placeholder clips. */
 export async function seedDemo(db: Db): Promise<void> {
   const created = '2026-12-01T09:00:00.000Z';
@@ -176,7 +188,7 @@ export class LocalBackend implements Backend {
   private read(): Db {
     try {
       const raw = this.storage.getItem(DB_KEY);
-      if (raw) return JSON.parse(raw) as Db;
+      if (raw) return migrate(JSON.parse(raw) as Db);
     } catch {
       /* corrupted → reset */
     }
@@ -328,7 +340,8 @@ export class LocalBackend implements Backend {
           fears: input.fears.slice(0, 12),
           calms: input.calms.slice(0, 12),
           attractions: input.attractions.slice(0, 12),
-          notes_for_finder: input.notes_for_finder.slice(0, 280),
+          notes_for_finder_kk: (input.notes_for_finder_kk ?? '').slice(0, 280),
+          notes_for_finder_ru: (input.notes_for_finder_ru ?? '').slice(0, 280),
         };
         if (c) Object.assign(c, clean);
         else {
@@ -662,7 +675,8 @@ export class LocalBackend implements Backend {
           fears: [],
           calms: [],
           attractions: [],
-          notes_for_finder: '',
+          notes_for_finder_kk: '',
+          notes_for_finder_ru: '',
           voice_clips: [],
           incident_active: false,
         };
@@ -676,7 +690,8 @@ export class LocalBackend implements Backend {
         fears: child.fears,
         calms: child.calms,
         attractions: child.attractions,
-        notes_for_finder: child.notes_for_finder,
+        notes_for_finder_kk: child.notes_for_finder_kk,
+        notes_for_finder_ru: child.notes_for_finder_ru,
         voice_clips: db.voice_clips
           .filter((v) => v.child_id === child.id)
           .map((v) => this.clipOut(v))

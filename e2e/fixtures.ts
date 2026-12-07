@@ -58,12 +58,11 @@ export async function fillLostForm(page: Page, opts: { photo?: boolean } = {}) {
   await page.getByRole('button', { name: 'Көк', exact: true }).click();
   await page.getByRole('button', { name: '+ күртеше' }).click();
   if (opts.photo) {
-    // a tiny valid JPEG-compatible PNG is enough: the app re-encodes it
-    const png = Buffer.from(
-      'iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAEklEQVR4nGNgYGD4z8DAwMAAAA0IAQHnqjvNAAAAAElFTkSuQmCC',
-      'base64',
-    );
-    await page.locator('input[type=file]').setInputFiles({ name: 'today.png', mimeType: 'image/png', buffer: png });
+    // consent first; the demo family only ever gets the illustrated placeholder, never a real photo
+    await expect(page.getByTestId('demo-photo')).toBeDisabled();
+    await expect(page.locator('input[type=file]')).toHaveCount(0);
+    await page.getByTestId('photo-consent').check();
+    await page.getByTestId('demo-photo').click();
     await expect(page.locator('img[src^="blob:"]').first()).toBeVisible();
   }
   await page.getByTestId('lost-continue').click();

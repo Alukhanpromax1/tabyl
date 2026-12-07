@@ -23,6 +23,8 @@ import { asT, finderScript } from '../../lib/police';
 import { toast } from '../../components/Toast';
 import { NotifySheet } from './NotifySheet';
 import { StickyBar } from './StickyBar';
+import { noteFor } from '../../lib/notes';
+import { usePlaceName } from '../../lib/geo/reverse';
 import { CalmScreen } from './CalmScreen';
 import { EscalationCard } from './EscalationCard';
 
@@ -83,6 +85,7 @@ export default function FinderPage() {
   const tag = tagQ.data;
 
   const incidentId = session?.incidentId;
+  const placeName = usePlaceName(asT(t), session?.fix?.lat, session?.fix?.lng, i18n.language);
   const threadQ = useLive<FinderThread | null>(
     () => (incidentId ? backend.getFinderThread(token, incidentId) : Promise.resolve(null)),
     [incidentId && `incident:${incidentId}`, `tag:${token}`],
@@ -258,7 +261,8 @@ export default function FinderPage() {
       first_name: tag.first_name,
       age: tag.age,
       speaks: tag.speaks,
-      place_text: session?.place ?? '',
+      // geocoded street/landmark → the finder's typed landmark → coordinates only
+      place_text: placeName || session?.place || '',
       lat: session?.fix?.lat ?? null,
       lng: session?.fix?.lng ?? null,
     });
@@ -337,10 +341,12 @@ export default function FinderPage() {
             {t('finder.hello', { name: tag.first_name, age: ageText })}
           </h1>
           <p className="relative mt-3 text-[19px] leading-snug text-text">{explain}</p>
-          {tag.notes_for_finder && (
+          {noteFor(tag, i18n.language) && (
             <div className="relative mt-4 rounded-[16px] bg-primary-soft p-4">
               <p className="text-[15px] font-bold text-primary-ink">{t('finder.noteLabel')}</p>
-              <p className="mt-1 whitespace-pre-line text-[17px] leading-snug text-primary-ink">{tag.notes_for_finder}</p>
+              <p className="mt-1 whitespace-pre-line text-[17px] leading-snug text-primary-ink" data-testid="finder-note">
+                {noteFor(tag, i18n.language)}
+              </p>
             </div>
           )}
         </section>

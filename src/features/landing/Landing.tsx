@@ -5,6 +5,7 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowRight, BellRing, HeartHandshake, PlayCircle, QrCode, ScanLine, ShieldCheck, Smartphone, UserRound } from 'lucide-react';
 import { useBackend } from '../../lib/backend';
 import { useSession } from '../../lib/backend/hooks';
+import { usePresenter } from '../../lib/demoSettings';
 import { enterDemo } from '../auth/Auth';
 import { Logo } from '../../components/Logo';
 import { LangSwitch, ThemeToggle } from '../../components/TopBar';
@@ -37,6 +38,7 @@ export default function Landing() {
 
   const demo = async () => {
     setBusy(true);
+    usePresenter.getState().enable();
     try {
       await enterDemo(backend, (to) => nav(to));
     } finally {

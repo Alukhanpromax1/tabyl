@@ -34,7 +34,8 @@ describe('LocalBackend — seed & auth', () => {
       fears: [],
       calms: [],
       attractions: ['attr_water'],
-      notes_for_finder: '',
+      notes_for_finder_kk: '',
+      notes_for_finder_ru: '',
     });
     expect(c.first_name).toBe('Әлия'); // first name only — surname dropped
     expect(c.age).toBe(17); // clamped 2–17
@@ -49,7 +50,7 @@ describe('LocalBackend — public finder page sees only the allowed fields', () 
     const { b } = await demo();
     const p = (await b.getPublicTag(DEMO_TOKEN))!;
     expect(Object.keys(p).sort()).toEqual(
-      ['active', 'age', 'attractions', 'calms', 'fears', 'first_name', 'incident_active', 'notes_for_finder', 'responds_to_name', 'speaks', 'voice_clips'].sort(),
+      ['active', 'age', 'attractions', 'calms', 'fears', 'first_name', 'incident_active', 'notes_for_finder_kk', 'notes_for_finder_ru', 'responds_to_name', 'speaks', 'voice_clips'].sort(),
     );
     const json = JSON.stringify(p);
     expect(json).not.toContain(DEMO_EMAIL);

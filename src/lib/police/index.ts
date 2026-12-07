@@ -30,10 +30,14 @@ export function chipLabel(t: T, value: string): string {
   return s === key ? value : s;
 }
 
+/** 4 decimals (~10 m), rounded half up: 42.31955 → 42.3196 (toFixed alone gives 42.3195) */
+const c4 = (x: number) => (Math.round(x * 1e4) / 1e4).toFixed(4);
+
 export function placeLabel(t: T, text: string, lat: number | null, lng: number | null): string {
-  const coords = lat != null && lng != null ? t('finder.placeCoords', { latitude: lat.toFixed(5), longitude: lng.toFixed(5) }) : '';
-  if (text && coords) return `${text} (${coords})`;
-  return text || coords;
+  if (lat == null || lng == null) return text;
+  // street / landmark first, coordinates in brackets: «Тәуке хан даңғылы, … (42.3196, 69.5925)»
+  if (text) return `${text} (${c4(lat)}, ${c4(lng)})`;
+  return t('finder.placeCoords', { latitude: c4(lat), longitude: c4(lng) });
 }
 
 export function policeCard(t: T, i: PoliceCardInput): string {

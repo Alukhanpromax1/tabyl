@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Camera, Crosshair, Loader2, MapPin, Shield, X } from 'lucide-react';
+import { Camera, Crosshair, ImageIcon, Loader2, MapPin, Shield, X } from 'lucide-react';
 import type { Incident, LostForm as LostFormData } from '../../lib/backend/types';
 import { LazyMap, type MapMarker } from '../../components/map';
 import { Button } from '../../components/Button';
@@ -8,8 +8,8 @@ import { Chip, RemovableChip } from '../../components/Chip';
 import { Field, TextArea } from '../../components/Field';
 import { locate } from '../../lib/geo/locate';
 import { useDemo } from '../../lib/demoSettings';
-import { DEMO_LAST_SEEN, MAP_DEFAULT_CENTER } from '../../data/demo';
-import { compressImage } from '../../lib/image';
+import { DEMO_IDS, DEMO_LAST_SEEN, MAP_DEFAULT_CENTER } from '../../data/demo';
+import { compressImage, demoPhotoBlob } from '../../lib/image';
 import type { LatLng } from '../../lib/geo';
 
 const WHEN = [0, 10, 20, 30] as const;
@@ -60,6 +60,10 @@ export function LostForm({ incident, photoUrl, onSubmit, onSkip, editing }: Prop
   const [color, setColor] = useState<string | null>(null);
   const [free, setFree] = useState(incident.clothing_today);
   const [photo, setPhoto] = useState<Blob | null | undefined>(undefined);
+  // hackathon rule: no child photo without the legal representative's consent
+  const [consent, setConsent] = useState(!!photoUrl);
+  // the demo family is fictional: it gets an illustration, never a real photo
+  const isDemo = incident.child_id === DEMO_IDS.child;
   const [preview, setPreview] = useState<string | null>(photoUrl);
   const [locating, setLocating] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -121,7 +125,8 @@ export function LostForm({ incident, photoUrl, onSubmit, onSkip, editing }: Prop
         last_seen_text: place.trim(),
         minutes_ago: when,
         clothing_today: clothing,
-        photo,
+        // without consent nothing new is uploaded (an already-stored photo is left as it is)
+        photo: consent ? photo : photo === null ? null : undefined,
       });
     } finally {
       setBusy(false);
@@ -244,7 +249,19 @@ export function LostForm({ incident, photoUrl, onSubmit, onSkip, editing }: Prop
           <Shield className="mt-0.5 size-4.5 shrink-0" aria-hidden="true" />
           {t('lost.photoRule')}
         </p>
-        <input ref={fileRef} type="file" accept="image/*" capture="environment" className="sr-only" tabIndex={-1} aria-hidden="true" onChange={(e) => void pickPhoto(e.target.files?.[0])} />
+        <label className="mb-3 flex cursor-pointer items-start gap-3 rounded-[14px] border border-line bg-surface px-3.5 py-3 text-[14.5px] leading-snug text-text">
+          <input
+            type="checkbox"
+            checked={consent}
+            onChange={(e) => setConsent(e.target.checked)}
+            className="mt-0.5 size-5 shrink-0 accent-[var(--primary)]"
+            data-testid="photo-consent"
+          />
+          <span>{t('lost.photoConsent')}</span>
+        </label>
+        {!isDemo && (
+          <input ref={fileRef} type="file" accept="image/*" capture="environment" className="sr-only" tabIndex={-1} aria-hidden="true" onChange={(e) => void pickPhoto(e.target.files?.[0])} />
+        )}
         {preview ? (
           <div className="flex items-center gap-3">
             <img src={preview} alt={t('lost.photoAdded')} className="size-24 rounded-[16px] object-cover shadow-soft" />
@@ -252,8 +269,33 @@ export function LostForm({ incident, photoUrl, onSubmit, onSkip, editing }: Prop
               {t('lost.photoRemove')}
             </Button>
           </div>
+        ) : isDemo ? (
+          <div className="space-y-2">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              block={false}
+              disabled={!consent}
+              onClick={() => void demoPhotoBlob().then(setPhoto)}
+              icon={<ImageIcon className="size-5" aria-hidden="true" />}
+              data-testid="demo-photo"
+            >
+              {t('lost.photoDemo')}
+            </Button>
+            <p className="text-[13.5px] leading-snug text-muted">{t('lost.photoDemoNote')}</p>
+          </div>
         ) : (
-          <Button type="button" variant="outline" size="sm" block={false} onClick={() => fileRef.current?.click()} icon={<Camera className="size-5" aria-hidden="true" />}>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            block={false}
+            disabled={!consent}
+            onClick={() => fileRef.current?.click()}
+            icon={<Camera className="size-5" aria-hidden="true" />}
+            data-testid="photo-add"
+          >
             {t('lost.photoAdd')}
           </Button>
         )}

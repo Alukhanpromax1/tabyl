@@ -19,7 +19,7 @@ import { chipLabel, asT } from '../../lib/police';
 import { toast } from '../../components/Toast';
 
 export const FEARS = ['fear_loud', 'fear_touch', 'fear_crowds', 'fear_light', 'fear_dogs', 'fear_strangers'];
-export const CALMS = ['calm_parent_voice', 'calm_mother_voice', 'calm_quiet', 'calm_toy', 'calm_toy_car', 'calm_music', 'calm_drink'];
+export const CALMS = ['calm_parent_voice', 'calm_quiet', 'calm_toy', 'calm_toy_car', 'calm_music', 'calm_drink'];
 export const ATTRACTIONS = ['attr_water', 'attr_cars', 'attr_elevators', 'attr_lights', 'attr_animals', 'attr_roads'];
 const TOTAL = 5;
 
@@ -31,7 +31,8 @@ const EMPTY: ChildInput = {
   fears: [],
   calms: [],
   attractions: [],
-  notes_for_finder: '',
+  notes_for_finder_kk: '',
+  notes_for_finder_ru: '',
 };
 
 const fromChild = (c: Child): ChildInput => ({
@@ -42,7 +43,8 @@ const fromChild = (c: Child): ChildInput => ({
   fears: c.fears,
   calms: c.calms,
   attractions: c.attractions,
-  notes_for_finder: c.notes_for_finder,
+  notes_for_finder_kk: c.notes_for_finder_kk,
+  notes_for_finder_ru: c.notes_for_finder_ru,
 });
 
 function ChipSet({ options, value, onChange, label }: { options: string[]; value: string[]; onChange: (v: string[]) => void; label: string }) {
@@ -423,12 +425,22 @@ function Wizard({ existing }: { existing: Child | null }) {
                 <p className="rounded-[16px] bg-primary-soft px-4 py-3 text-[15px] leading-snug text-primary-ink">{t('setup.attractExplain')}</p>
                 <ChipSet label={t('profile.attractions')} options={ATTRACTIONS} value={data.attractions} onChange={(v) => set('attractions', v)} />
                 <TextArea
-                  label={t('setup.notesLabel')}
+                  label={t('setup.notesLabelKk')}
                   help={t('setup.notesHelp')}
-                  value={data.notes_for_finder}
-                  onChange={(e) => set('notes_for_finder', e.target.value)}
+                  value={data.notes_for_finder_kk}
+                  onChange={(e) => set('notes_for_finder_kk', e.target.value)}
                   rows={3}
                   maxLength={280}
+                  data-testid="notes-kk"
+                />
+                <TextArea
+                  label={t('setup.notesLabelRu')}
+                  help={t('setup.notesHelpRu')}
+                  value={data.notes_for_finder_ru}
+                  onChange={(e) => set('notes_for_finder_ru', e.target.value)}
+                  rows={3}
+                  maxLength={280}
+                  data-testid="notes-ru"
                 />
               </div>
             )}

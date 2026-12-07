@@ -106,7 +106,7 @@ describe('SupabaseBackend ↔ schema.sql contract', () => {
     }) as typeof fetch;
 
     const b = new SupabaseBackend('https://example.supabase.co', 'anon-key', fakeFetch);
-    const child = { first_name: 'А', age: 7, speaks: 'no', responds_to_name: 'no', fears: [], calms: [], attractions: [], notes_for_finder: '' } as const;
+    const child = { first_name: 'А', age: 7, speaks: 'no', responds_to_name: 'no', fears: [], calms: [], attractions: [], notes_for_finder_kk: '', notes_for_finder_ru: '' } as const;
     const fix = { lat: 42.3, lng: 69.6, accuracy_m: 12.6 };
     const tok = 'Tb7kQ2xV9pLw4rTz8bNc3a';
     const inc = '00000000-0000-4000-8000-000000000001';

@@ -25,7 +25,9 @@ export interface Child {
   fears: string[];
   calms: string[];
   attractions: string[];
-  notes_for_finder: string;
+  /** parent's note for the finder, per language (either may be empty; the finder falls back to the other) */
+  notes_for_finder_kk: string;
+  notes_for_finder_ru: string;
   created_at: string;
 }
 
@@ -132,7 +134,9 @@ export interface PublicTag {
   fears: string[];
   calms: string[];
   attractions: string[];
-  notes_for_finder: string;
+  /** parent's note for the finder, per language (either may be empty; the finder falls back to the other) */
+  notes_for_finder_kk: string;
+  notes_for_finder_ru: string;
   voice_clips: { id: string; label: string; url: string; duration_s: number; placeholder?: boolean }[];
   incident_active: boolean;
   active: boolean;

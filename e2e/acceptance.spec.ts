@@ -31,6 +31,9 @@ test('2 · finder sees name and age, never surname / address / phone', async ({ 
   const tels = await finder.locator('a[href^="tel:"]').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
   for (const t of tels) expect(['tel:102', 'tel:112']).toContain(t);
   expect((await main.innerText()).match(/\+?\d[\d\s()-]{8,}\d/g) ?? []).toEqual([]);
+  // presenter controls never show on a stranger's phone
+  await expect(finder.getByTestId('demo-toggle')).toHaveCount(0);
+  await expect(parent.getByTestId('demo-toggle')).toHaveCount(0);
   // the parent's e-mail never leaks to the finder
   expect(html).not.toContain('demo@tabyl.kz');
 });
@@ -183,7 +186,7 @@ test('8 · kk ↔ ru switch changes all visible text on the finder page', async 
   // parent-written data stays as written (the child's name, the parent's note, clip transcripts)
   const data = await finder.evaluate(() => {
     const db = JSON.parse(localStorage.getItem('tabyl:db:v1')!);
-    return [db.children[0].first_name, ...db.children[0].notes_for_finder.split('\n'), ...db.voice_clips.map((v: { label: string }) => v.label)];
+    return [db.children[0].first_name, db.children[0].notes_for_finder_kk, db.children[0].notes_for_finder_ru, ...db.voice_clips.map((v: { label: string }) => v.label)];
   });
   const uiText = async () => {
     let s = await finder.locator('body').innerText();
@@ -193,10 +196,14 @@ test('8 · kk ↔ ru switch changes all visible text on the finder page', async 
   };
   const kk = await uiText();
   expect(kk).toMatch(KK_ONLY);
+  // the parent's note is shown in one language only
+  const [, noteKk, noteRu] = data as string[];
+  await expect(finder.getByTestId('finder-note')).toHaveText(noteKk);
 
   await finder.getByRole('button', { name: 'Русский' }).first().click();
   await expect(finder.locator('html')).toHaveAttribute('lang', 'ru');
   await expect(finder.getByTestId('notify')).toContainText('Сообщить семье');
+  await expect(finder.getByTestId('finder-note')).toHaveText(noteRu);
   const ru = await uiText();
   // no Kazakh-only letters left anywhere in the interface
   const leftovers = ru.split('\n').filter((l) => KK_ONLY.test(l));
