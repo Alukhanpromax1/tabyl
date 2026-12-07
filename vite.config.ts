@@ -3,11 +3,11 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
-// base './' keeps every asset path relative, so the same build works on
-// GitHub Pages (/<repo>/) and on Vercel (/) with zero changes. HashRouter
-// handles routing, so no server rewrites are needed.
+// The GitHub Pages workflow builds with BASE_PATH=/tabyl/ (the repository's Pages path).
+// Without it the base is './': every asset path stays relative, so the same build also
+// works on Vercel (/) or any sub-folder. HashRouter needs no server rewrites either way.
 export default defineConfig({
-  base: './',
+  base: process.env.BASE_PATH || './',
   plugins: [
     react(),
     tailwindcss(),

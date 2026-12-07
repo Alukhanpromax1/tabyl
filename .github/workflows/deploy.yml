@@ -28,11 +28,17 @@ jobs:
       - name: Build
         run: npm run build
         env:
+          # project site: https://<owner>.github.io/tabyl/
+          BASE_PATH: /tabyl/
           # Optional: when both secrets are set the app runs in Live (Supabase) mode,
           # otherwise it falls back to Local demo mode automatically.
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
       - uses: actions/configure-pages@v5
+        with:
+          # creates the Pages site with "GitHub Actions" as source when the token is allowed to;
+          # otherwise enable it once in Settings → Pages → Source: GitHub Actions
+          enablement: true
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
